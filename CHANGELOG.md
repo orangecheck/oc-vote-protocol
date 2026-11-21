@@ -4,7 +4,11 @@ All notable changes to the OC Vote protocol and reference SDK.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased] — 2026-11-11 — signature vectors
+## [0.2.0] — 2026-11-21
+
+Every change since 0.1.0, newest first, under the date each was made. Before 1.0, a minor version can change the wire.
+
+### 2026-11-11 — signature vectors
 
 No canonicalization or signature change.
 
@@ -35,7 +39,7 @@ No canonicalization or signature change.
   `signature_check` block; `test-vectors/generate-signatures.mjs` writes them.
   Non-normative; nothing a client MUST do changes.
 
-## [Unreleased] — 2026-11-02 — the write quorum and the read floor
+### 2026-11-02 — the write quorum and the read floor
 
 No canonicalization or signature change.
 
@@ -56,7 +60,7 @@ No canonicalization or signature change.
   fell short (a secret-mode anchored poll stays `awaiting_reveal`), and a
   reveal read below it never gives `awaiting_reveal`.
 
-## [Unreleased] — 2026-11-02 — each event is verified before it is de-duplicated
+### 2026-11-02 — each event is verified before it is de-duplicated
 
 No canonicalization or signature change.
 
@@ -70,7 +74,7 @@ No canonicalization or signature change.
   reader MUST consider each copy of a poll or a reveal and use one that
   verifies, dropping a copy that fails.
 
-## [Unreleased] — anchored ballots (polls with a deadline on or after 2026-11-15T00:00:00Z)
+### 2026-10-22 — anchored ballots (polls with a deadline on or after 2026-11-15T00:00:00Z)
 
 No canonicalization or signature change: polls, ballots and reveals keep their
 bytes and ids.
@@ -148,7 +152,7 @@ bytes and ids.
   `scripts/validate-vectors.mjs` checks every result has `basis` and a sorted
   `counted` drawn from the vector's ballots.
 
-## [Unreleased] — 2026-10-22 — errata: times are iso8601_utc; reveals are checked by the tallier's clock and the poll's key
+### 2026-10-22 — errata: times are iso8601_utc; reveals are checked by the tallier's clock and the poll's key
 
 **Errata.** No canonicalization or signature change. Every vector keeps its
 tally; v05's ids change (below).
@@ -174,11 +178,11 @@ tally; v05's ids change (below).
 
 Reference implementation: `@orangecheck/vote-core` 1.6.0.
 
-## [Unreleased] — 2026-10-21 — reference relay set
+### 2026-10-21 — reference relay set
 
 - **§3.4** names the relays the reference client now uses. `relay.snort.social` and `offchain.pub` left it on 2026-10-21: snort kept none of the family events it accepted, and offchain refused events signed by fresh keys. `relay.damus.io` and `nostr.oxtr.dev` joined. Non-normative; nothing a client MUST do changes.
 
-## [Unreleased] — 2026-10-21 — errata: relays keep every ballot; the tiebreak decides
+### 2026-10-21 — errata: relays keep every ballot; the tiebreak decides
 
 **Errata. No envelope, canonicalization, signature or tally-algorithm change —
 every existing test vector keeps its verdict.** §4.5 said a voter's new ballot
@@ -205,11 +209,11 @@ relays keep every ballot. The §8 tiebreak is what decides, and always was.
 
 Reference implementation: `@orangecheck/vote-core` 1.5.1 passes v06 unchanged.
 
-## [Unreleased] — 2026-10-08 — reference relay set
+### 2026-10-08 — reference relay set
 
 - **§3.4** names the five relays the reference client actually uses. It listed `relay.damus.io`, which the shared default set has never included. Non-normative; nothing a client MUST do changes.
 
-## [Unreleased] — 2026-09-24 — §8 tally clarifications
+### 2026-09-24 — §8 tally clarifications
 
 **Clarification. No envelope, canonicalization or signature changes — every
 existing test vector keeps its verdict.** The §8 pseudo-code now states rules
@@ -225,14 +229,14 @@ that §3.3, §4.3 and §10.1 already required.
 
 Reference implementation: `@orangecheck/vote-core` 1.3.0.
 
-## [Unreleased] — 2026-09-02 — errata: ballots were undiscoverable
+### 2026-09-02 — errata: ballots were undiscoverable
 
 **Errata. No envelope, canonicalization, signature or tally-algorithm changes
 — every existing test vector keeps its verdict.** The Nostr tag section
 specified only multi-letter tags, which relays do not index, so the one query
 a tally depends on could never match.
 
-### Fixes
+#### Fixes
 
 - **§3.4 / §3.6 / §6.3 event tags.** Poll, ballot and reveal events now
   normatively carry indexed `t` tags (`poll_id`, a family marker, and the
@@ -248,7 +252,7 @@ a tally depends on could never match.
 - **§6.3** promised that "observers MAY still enumerate the ballots" while the
   wire format made enumeration impossible. It now points at §6.5.
 
-### Impact before the fix
+#### Impact before the fix
 
 `@orangecheck/vote-cli`'s `fetchBallotEvents` and `vote.ochk.io/api/tally`
 both filtered `#poll_id` — as specified — and returned zero ballots for every
@@ -256,16 +260,16 @@ poll. `vote.ochk.io` had already fixed the *emission* half (its ballots do
 carry `['t', poll_id]`) but not the read half, so it was publishing findable
 ballots and then failing to find them.
 
-### Migration
+#### Migration
 
 **None.** A sweep of `relay.ochk.io`, `relay.damus.io`, `nos.lol`,
 `relay.snort.social` and `relay.primal.net` on 2026-09-02 found zero
 kind-3008x events carrying an `oc-vote:` `d`-tag prefix.
 
 
-## [Unreleased] — 2026-04
+### 2026-04
 
-### Added
+#### Added
 - **`LIFECYCLE.md`** — normative companion document specifying per-kind lifecycles for poll (30080), ballot (30081), and reveal (30082). Polls are non-revocable post-publication (orphans ballot consumers); ballots are replaceable per `(poll, voter)` per existing §5.2 with `tiebreak`-governed precedence; reveals are one-shot — the secret cannot be unpublished. Bond / weight withdrawal works via UTXO spend before `snapshot_block`. Dashboard-local hide flags and NIP-09 deletion-request events have no protocol force. No protocol changes; clarification only.
 - **`SPEC-v0.1-draft.md`** — design draft for threshold reveal (drand tlock + n-of-m trustee Shamir) and single-poll delegation attestation. Non-normative; `SPEC.md` v0 remains the canonical spec. Proposes new Nostr kinds 30083 (trustee share) + 30084 (delegation attestation), a scheme-aware `reveal` field in the poll object, and planned test vectors v06–v10. Comments welcome at `security@ochk.io` prefix `[protocol-v0.1]`.
 

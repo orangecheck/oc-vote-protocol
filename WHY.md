@@ -305,4 +305,4 @@ The "content-addressed poll + replaceable-by-author ballot" design borrows shape
 
 ## Status
 
-v0, still changing. The rule changes since 0.1.0 are listed under [Unreleased] in CHANGELOG.md and have no version yet. Anything breaking before 1.0 will increment the minor version when it is released.
+v0, still changing. Version 0.2.0 (2026-11-21) holds the rule changes since 0.1.0; CHANGELOG.md lists every version. Anything breaking before 1.0 will increment the minor version when it is released.
