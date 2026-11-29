@@ -85,8 +85,8 @@
       "tip_height": 925042
     },
     "anchors": {
-      "0e8199aa1c3ba4cca47cfe36cbce7c8c1b861643310fa692541e232407f41c97": 925003,
-      "a09a4dc9d77b7dba0486ac3aefd57273c32213260fd311f1545d2986d3bedfad": 925037
+      "0de159215e2da33d6e3be61ee0a7f49283eb83f9fa07a77933d2d5d23b601dcd": 925003,
+      "955ecdbff77530b766815bae0152cb883da49fe4f3896394eaef68b77e1e51b3": 925037
     }
   },
   "expected": {
@@ -101,6 +101,11 @@
       "{\"attestation_id\":null,\"created_at\":\"2026-11-20T09:00:00Z\",\"kind\":\"oc-vote/ballot\",\"option\":\"yes\",\"poll_id\":\"411a57b8722b09a80ce1a9f727db097644b3f7731053f3732b2da3261f05ebed\",\"secret\":null,\"sig\":{\"alg\":\"bip322\",\"pubkey\":\"bc1qbob\",\"value\":\"\"},\"v\":0,\"voter\":\"bc1qbob\"}\n",
       "{\"attestation_id\":null,\"created_at\":\"2026-12-01T00:00:00Z\",\"kind\":\"oc-vote/ballot\",\"option\":\"no\",\"poll_id\":\"411a57b8722b09a80ce1a9f727db097644b3f7731053f3732b2da3261f05ebed\",\"secret\":null,\"sig\":{\"alg\":\"bip322\",\"pubkey\":\"bc1qcarol\",\"value\":\"\"},\"v\":0,\"voter\":\"bc1qcarol\"}\n",
       "{\"attestation_id\":null,\"created_at\":\"2026-11-30T23:00:00Z\",\"kind\":\"oc-vote/ballot\",\"option\":\"no\",\"poll_id\":\"411a57b8722b09a80ce1a9f727db097644b3f7731053f3732b2da3261f05ebed\",\"secret\":null,\"sig\":{\"alg\":\"bip322\",\"pubkey\":\"bc1qdave\",\"value\":\"\"},\"v\":0,\"voter\":\"bc1qdave\"}\n"
+    ],
+    "anchor_digests": [
+      "0de159215e2da33d6e3be61ee0a7f49283eb83f9fa07a77933d2d5d23b601dcd",
+      "955ecdbff77530b766815bae0152cb883da49fe4f3896394eaef68b77e1e51b3",
+      "accdc49e2be64e5ef08aeb03b8760603204258a0f9a2019f6b067abb0658ffa3"
     ],
     "tally_with_utxos": {
       "utxo_snapshot": {

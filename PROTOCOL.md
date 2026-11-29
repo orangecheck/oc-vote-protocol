@@ -114,7 +114,7 @@ Total interactions: one wallet signature prompt. Zero bitcoin spent.
 
 ### The same poll with a later deadline
 
-A poll whose deadline is on or after 2026-11-15T00:00:00Z is anchored (SPEC §4.6). Bob's client also stamps his ballot with OC Stamp and sends the stamp id to OpenTimestamps calendars; vote.ochk.io's anchorer stamps every ballot it sees as a fallback. Carol's tally then checks each ballot's anchor against Bitcoin block headers and counts only ballots anchored at or below `H_close + G` (`G` = 36 blocks). Until her chain tip reaches `H_close + G + 6` her result says `"state": "provisional"` and how many counted ballots are not yet anchored; after that it is `"tallied"` with `"basis": "anchored"`.
+A poll whose deadline is on or after 2026-11-15T00:00:00Z is anchored (SPEC §4.6). Bob's client also stamps his signed ballot with OC Stamp and sends the stamp id to OpenTimestamps calendars; vote.ochk.io's anchorer stamps every ballot it sees as a fallback. Carol's tally then checks each ballot's anchor against Bitcoin block headers and counts only ballots anchored at or below `H_close + G` (`G` = 36 blocks). Until her chain tip reaches `H_close + G + 6` her result says `"state": "provisional"` and how many counted ballots are not yet anchored; after that it is `"tallied"` with `"basis": "anchored"`.
 
 Total bytes on-chain: zero. Total external services relied upon for correctness: zero (Nostr is only a default transport).
 

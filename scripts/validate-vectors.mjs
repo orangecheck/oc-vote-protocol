@@ -4,6 +4,9 @@
 //   - Required fields present.
 //   - poll_canonical is byte-identical to what canonicalize() produces.
 //   - poll_id / ballot_id / reveal_id match SHA-256(poll_canonical) etc.
+//   - anchor_digests match SHA-256 of each signed ballot with its signature
+//     in canonical text (SPEC §7.4), and every anchors key names one of the
+//     vector's ballots.
 //
 // Purely node-native: @noble is the only extra but we use node:crypto to
 // avoid needing a package.json in the spec repo.
@@ -65,6 +68,23 @@ function idOf(obj) {
     const clone = structuredClone(obj);
     if (clone.sig) clone.sig.value = '';
     return sha256Hex(canonicalBytes(clone));
+}
+
+// SPEC §7.4 canonical_sig: drop an smp prefix, decode leniently (whitespace as
+// JavaScript's \s, either alphabet, padding optional, unused bits ignored), and
+// re-encode as standard padded base64. Null when it does not decode.
+function canonicalSig(value) {
+    if (/^(ful|pof)/.test(value)) return null;
+    const body = value.startsWith('smp') ? value.slice(3) : value;
+    const clean = body.replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/').replace(/=+$/, '');
+    if (!/^[A-Za-z0-9+/]*$/.test(clean) || clean.length % 4 === 1) return null;
+    const bytes = Buffer.from(clean, 'base64');
+    return bytes.length > 0 ? bytes.toString('base64') : null;
+}
+
+function anchorDigest(ballot) {
+    const sig = canonicalSig(ballot.sig.value);
+    return sig === null ? null : sha256Hex(canonicalBytes({ ...ballot, sig: { ...ballot.sig, value: sig } }));
 }
 
 // X25519 public key of a raw 32-byte secret key, through its PKCS#8 form (RFC 8410).
@@ -132,6 +152,24 @@ for (const name of files) {
                 issues.push(
                     `ballot_id #${i} drift: got ${got}, expected ${expId}`
                 );
+            }
+        }
+    }
+
+    // SPEC §4.6, §7.4: an anchored vector lists each ballot's anchor_digest, keys its anchors by them,
+    // and may key one by a ballot_id only to show that such a stamp anchors nothing.
+    if (inputs?.anchors && !Array.isArray(expected?.anchor_digests)) issues.push('anchors given but no expected.anchor_digests');
+    if (Array.isArray(expected?.anchor_digests)) {
+        const ballots = inputs?.ballots ?? [];
+        if (expected.anchor_digests.length !== ballots.length) issues.push('anchor_digests does not list every ballot');
+        ballots.forEach((b, i) => {
+            const got = anchorDigest(b);
+            if (got !== expected.anchor_digests[i]) issues.push(`anchor_digest #${i} drift: got ${got}, expected ${expected.anchor_digests[i]}`);
+            if (expected.ballot_ids?.includes(got)) issues.push(`anchor_digest #${i} equals a ballot_id`);
+        });
+        for (const key of Object.keys(inputs?.anchors ?? {})) {
+            if (!expected.anchor_digests.includes(key) && !expected.ballot_ids?.includes(key)) {
+                issues.push(`anchors key ${key.slice(0, 12)}… names no ballot in the vector`);
             }
         }
     }

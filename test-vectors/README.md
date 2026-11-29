@@ -19,6 +19,7 @@ Each `.json` file is an independent vector:
     "poll_canonical":     "<exact canonical bytes, LF-terminated, as a string>",
     "ballot_ids":         ["<64-char hex>", ...],
     "ballot_canonicals":  ["<string>", ...],
+    "anchor_digests":     ["<64-char hex>", ...],    // anchored vectors only: SHA-256 of each signed ballot
     "reveal_id":          "<64-char hex>",           // secret-mode only
     "reveal_canonical":   "<string>",                // secret-mode only
     "commits":            { "<voter>": "<hex>", ... },// secret-mode only
@@ -28,11 +29,12 @@ Each `.json` file is an independent vector:
       "expected_error":   "E_BAD_SIG"                // v24 only, in place of expected_result: the tally refuses the poll
     }
   },
-  "signature_check": {                                   // v19–v24 only
+  "signature_check": {                                   // v19–v24, v26–v29 only
     "address_type": "p2pkh" | "p2sh_p2wpkh" | "p2wpkh" | "p2tr",
     "format":       "bip137" | "bip322-simple",
     "poll":   { "signed_message": "<poll_id>",   "expected": { "outcome": "ACCEPT" } | { "outcome": "REJECT", "error_code": "E_BAD_SIG" } },
-    "ballot": { "signed_message": "<ballot_id>", "expected": { "outcome": "ACCEPT" } | { "outcome": "REJECT", "error_code": "E_BAD_SIG" } }
+    "ballot": { "signed_message": "<ballot_id>", "expected": { "outcome": "ACCEPT" } | { "outcome": "REJECT", "error_code": "E_BAD_SIG" } },
+    "ballots": [ { "signed_message": "<ballot_id>", "expected": ... }, ... ]   // v26–v29, in place of "ballot": one per input copy
   }
 }
 ```
@@ -44,9 +46,9 @@ Given the `inputs`, a compliant implementation MUST:
 1. Canonicalize each object (poll, ballot, reveal) per [`SPEC §7`](../SPEC.md#7-canonicalization). The bytes MUST equal the `*_canonical` strings.
 2. Compute each `*_id` as `SHA256(canonical_bytes_with_sig.value_emptied)` per §7.1 / §7.2 / §6.3.
 3. Run the tally function per [`SPEC §8`](../SPEC.md#8-tally-algorithm) against the provided `utxo_snapshot`. The output MUST equal `tally_with_utxos.expected_result` after canonical serialization. Where the vector gives `expected_error` instead (v24), the tally MUST refuse the poll with that code and give no result.
-4. In anchored-poll vectors (v08–v11, v13–v15), `inputs.chain` gives the chain tip and `H_close` (`close_height`, `null` while it is `none`) and `inputs.anchors` maps each anchored `ballot_id` to the anchor height a tallier would have verified (SPEC §4.6); a ballot not listed has no anchor. The tally MUST apply SPEC §8 with them, and `expected.reveal_accepted`, where present, is whether the reveal is accepted at that tip. A vector without `inputs.chain` has a snapshot block with at least 6 confirmations.
+4. In anchored-poll vectors (v08–v11, v13–v15, v25–v29), `inputs.chain` gives the chain tip and `H_close` (`close_height`, `null` while it is `none`) and `inputs.anchors` maps a stamped digest to the lowest anchor height a tallier would have verified among the stamps whose `content.hash` is `"sha256:"` and that digest: the tally's `anchor_of` (SPEC §4.6, §8). `expected.anchor_digests` lists each input ballot's `anchor_digest` (§7.4), the SHA-256 of its canonical bytes with `sig.value` decoded and re-encoded as standard padded base64: every text of one signature has one digest (v28), and a malleated signature has its own (v29). A ballot's anchor height is the lowest `anchor_of` over its copies that pass §8 step 1; a key that is a `ballot_id` (v25) or the digest of a copy whose signature fails (v26) anchors nothing. The tally MUST apply SPEC §8 with them, and `expected.reveal_accepted`, where present, is whether the reveal is accepted at that tip. A vector without `inputs.chain` has a snapshot block with at least 6 confirmations.
 5. In secret-mode vectors, additionally verify every `secret.commit` matches `SHA256("oc-vote/v0/commit\npoll_id: …\nvoter: …\noption: …\n")`, and that the reveal's `reveal_sk` is the X25519 secret key for the poll's `reveal_pk` (SPEC §10.3).
-6. For a vector with `signature_check`, verify the poll's and the ballot's `sig.value` with the real BIP-322 verifier over its `signed_message`, the hex id (SPEC §3.3, §4.1, §10 item 1): `ACCEPT` means the signature verifies, `REJECT` means verification fails with `error_code`. Run the tally with that verifier, not a stub: a refused ballot is dropped, as `expected_result` shows, and a refused poll is refused whole (SPEC §10.1), as `expected_error` shows.
+6. For a vector with `signature_check`, verify the poll's and the ballot's `sig.value` with the real BIP-322 verifier over its `signed_message`, the hex id (SPEC §3.3, §4.1, §10 item 1), and, where it gives `ballots`, each input copy's in order: `ACCEPT` means the signature verifies, `REJECT` means verification fails with `error_code`. Run the tally with that verifier, not a stub: a refused ballot is dropped, as `expected_result` shows, and a refused poll is refused whole (SPEC §10.1), as `expected_error` shows.
 
 If any of these diverge, the implementation is non-conformant. Typical bugs:
 
@@ -54,14 +56,16 @@ If any of these diverge, the implementation is non-conformant. Typical bugs:
 - Sorting object keys once but not recursively.
 - Omitting the trailing LF.
 - Escaping codepoints above U+001F when the spec requires them literal.
-- Preserving `sig.value` (instead of emptying it) when computing `*_id`.
+- Preserving `sig.value` (instead of emptying it) when computing `*_id`, or emptying it when computing `anchor_digest`.
+- Hashing `sig.value` as published rather than in canonical text (v28), or folding a malleated signature into the one it came from (v29).
+- Taking an anchor from a copy whose signature failed, or keeping only one copy of a ballot's anchors.
 - Skipping the `min_sats` / `min_days` threshold when computing voter weight.
 - Applying the `sats_days` cap per-voter instead of per-UTXO.
 
 ## Signatures
 
 - In v01–v18, `sig.value` is a placeholder for bookkeeping, not a signature. Those vectors test canonical bytes, ids and the tally; the canonicalization and id computation are independent of signature validity, and a tallier that runs them needs `verify_bip322` stubbed.
-- v19–v24 carry real signatures from disclosed burn keys (see "Signature vectors" below), and their tally runs with the real verifier. Two wallets signing the same id need not produce the same bytes: an ECDSA wallet may not use RFC 6979 nonces, and a BIP-340 (P2TR) signature takes fresh auxiliary randomness. The assertion is that a signature **verifies**, never that it equals a stored one.
+- v19–v24 and v26–v29 carry real signatures from disclosed burn keys (see "Signature vectors" below), and their tally runs with the real verifier. v25 uses placeholders like v01–v18. Two wallets signing the same id need not produce the same bytes: an ECDSA wallet may not use RFC 6979 nonces, and a BIP-340 (P2TR) signature takes fresh auxiliary randomness. The assertion is that a signature **verifies**, never that it equals a stored one.
 
 ## Current vectors
 
@@ -91,19 +95,24 @@ If any of these diverge, the implementation is non-conformant. Typical bugs:
 | [`v22-sig-p2tr.json`](./v22-sig-p2tr.json) | The same, P2TR key path, BIP-322 simple form |
 | [`v23-sig-tampered.json`](./v23-sig-tampered.json) | v21 with one byte of the ballot's signature flipped: the poll verifies, the ballot MUST NOT (`E_BAD_SIG`) and is not counted |
 | [`v24-sig-poll-tampered.json`](./v24-sig-poll-tampered.json) | v21 with one byte of the poll's signature flipped: the ballot verifies, the poll MUST NOT (`E_BAD_SIG`), and the tally refuses the poll (SPEC §10.1) |
+| [`v25-anchor-over-id.json`](./v25-anchor-over-id.json) | Anchored poll (SPEC §4.6): one voter's only stamp is over their `ballot_id`, at a height in time, and anchors nothing (`E_NOT_ANCHORED`); the other's is over their ballot's `anchor_digest` and counts |
+| [`v26-anchor-over-bad-copy.json`](./v26-anchor-over-bad-copy.json) | Anchored poll, real signatures (key #1): a copy of the ballot with one byte of its signature flipped is stamped in time, the ballot itself at `H_close + G + 1`. The bad copy fails (`E_BAD_SIG`), its stamp anchors nothing, and the ballot is dropped (`E_NOT_ANCHORED`) |
+| [`v27-anchor-over-another-copy.json`](./v27-anchor-over-another-copy.json) | Anchored poll, real signatures (key #2): two copies of one ballot, each signed by the voter, one stamped late and one in time. Each is anchored by its own `anchor_digest`, the ballot takes the lower anchor, and it counts |
+| [`v28-anchor-over-re-encoded-copies.json`](./v28-anchor-over-re-encoded-copies.json) | Anchored poll, real signature (key #1) in four base64 texts: `smp`-prefixed, URL-safe and unpadded, wrapped in whitespace, and with its unused trailing bits set. All four verify and decode to the same bytes, so they share one `anchor_digest`; its stamp is in time and the ballot counts (SPEC §7.4) |
+| [`v29-anchor-over-malleated-copy.json`](./v29-anchor-over-malleated-copy.json) | Anchored poll, real legacy BIP-137 signature (key #3) and a malleated form of it: another header byte for the same recovery id, S replaced by n − S and the recovery parity flipped. Both verify and have their own `anchor_digest`s. The signature as signed is stamped late, the malleated form in time, and the ballot counts (SECURITY.md) |
 
-### Signature vectors (v19–v24)
+### Signature vectors (v19–v24, v26–v29)
 
 These take v01's poll and ballot (the same question, options, deadline, snapshot and dates) and put one **disclosed burn key**'s address in both `creator` and `voter`. The private keys are published in `generate-signatures.mjs` and must never hold funds: anyone can spend what is sent to their addresses. They are the keys `oc-stamp-protocol`'s v10–v14 use; #1 and #2 are the ones `oc-attest-protocol`'s tv21 and tv22 use.
 
 | Key | Private key (hex) | Address type | Address | Vectors |
 |---|---|---|---|---|
-| #1 | `01` repeated 32 times | P2WPKH | `bc1q0xcqpzrky6eff2g52qdye53xkk9jxkvrh6yhyw` | v21, v23, v24 |
-| #2 | `02` repeated 32 times | P2TR, key path (BIP-86) | `bc1p5e6v9v2j5wp3y6c79gaqdqltq7jdv45fswnnm7exmmp2020mqepsmcx06p` | v22 |
-| #3 | `03` repeated 32 times | P2PKH | `16yH2E12NYA5pg1d4BB7wtXXnBTZ8Lws7L` | v19 |
+| #1 | `01` repeated 32 times | P2WPKH | `bc1q0xcqpzrky6eff2g52qdye53xkk9jxkvrh6yhyw` | v21, v23, v24, v26, v28 |
+| #2 | `02` repeated 32 times | P2TR, key path (BIP-86) | `bc1p5e6v9v2j5wp3y6c79gaqdqltq7jdv45fswnnm7exmmp2020mqepsmcx06p` | v22, v27 |
+| #3 | `03` repeated 32 times | P2PKH | `16yH2E12NYA5pg1d4BB7wtXXnBTZ8Lws7L` | v19, v29 |
 | #4 | `04` repeated 32 times | P2SH-P2WPKH | `38Sqvnn4PbsHHfarwki7bm2vSeYvuZDgpz` | v20 |
 
-The wallet signs the hex id (SPEC §3.3, §4.1), so `signature_check.poll.signed_message` equals `expected.poll_id` and `signature_check.ballot.signed_message` equals `expected.ballot_ids[0]`. The poll is clock-dated (its deadline is before 2026-11-15T00:00:00Z), so no anchors are needed. v20 covers the nested SegWit form.
+The wallet signs the hex id (SPEC §3.3, §4.1), so `signature_check.poll.signed_message` equals `expected.poll_id` and `signature_check.ballot.signed_message` equals `expected.ballot_ids[0]`. In v19–v24 the poll is clock-dated (its deadline is before 2026-11-15T00:00:00Z), so no anchors are needed. v20 covers the nested SegWit form. v26–v29 move the poll to an anchored deadline (2026-12-01T00:00:00Z, created 2026-11-16) and the ballot to 2026-11-20 (v28 and v29 also change the question, so each has its own poll), and list one `signature_check.ballots` entry per input copy. Their copies are checked with the reference verifier, `@orangecheck/bip322` 1.2.0 or later.
 
 ## Ids at a glance
 
@@ -133,6 +142,11 @@ The wallet signs the hex id (SPEC §3.3, §4.1), so `signature_check.poll.signed
 | v22 | `33011387…fc758` | `be02accf…c136c` | — |
 | v23 | `1daab4eb…24cf7` | `bfb711a9…7f131` | — |
 | v24 | `1daab4eb…24cf7` | `bfb711a9…7f131` | — |
+| v25 | `b2e13fba…6ad16` | `f339274d…81e4b`, `fd7c9290…85ef7` | — |
+| v26 | `c9f9bf28…9ff14` | `88dbfd58…cbbed` (two copies) | — |
+| v27 | `5c2fbf5a…03163` | `4d22deed…7070d` (two copies) | — |
+| v28 | `4230c4d1…2c59f` | `24ce62a3…379e1` (four copies) | — |
+| v29 | `74740b32…adeae` | `c941c902…2ace9` (two copies) | — |
 
 (Ids in this table are truncated; the vector files have full 64-char hex.)
 
@@ -144,4 +158,4 @@ The `@orangecheck/vote-core` suite in `oc-packages/vote-core/` loads this direct
 
 A one-shot Node script (RFC 8785 canonicalization + Node `crypto.createHash('sha256')`) produced the ids and canonical bytes. The script is not in this repo — it's used as a seeding tool. The reference TypeScript SDK in `oc-packages` is the canonical producer-verifier from here on.
 
-`node test-vectors/generate-signatures.mjs` writes v19–v24 again. It loads bip322-js 3, bitcoinjs-lib 6, ecpair 2 and @bitcoinerlab/secp256k1 from `oc-packages/wallet-adapter/node_modules` in a clone next to this repository, or from the directory in `OC_SIGNER_NODE_MODULES`. v19–v21, v23 and v24 come out byte for byte the same; v22's P2TR signatures differ on each run and still verify.
+`node test-vectors/generate-signatures.mjs` writes v19–v24 and v26–v29 again. It loads bip322-js 3, bitcoinjs-lib 6, ecpair 2 and @bitcoinerlab/secp256k1 from `oc-packages/wallet-adapter/node_modules` in a clone next to this repository, or from the directory in `OC_SIGNER_NODE_MODULES`, and `@orangecheck/bip322` 1.2.0 or later from the same directory or from `OC_VERIFIER_NODE_MODULES`. v19–v21, v23, v24, v26, v28 and v29 come out byte for byte the same; v22's and v27's P2TR signatures differ on each run and still verify, and v27's anchors move with them, since each is keyed by its copy's `anchor_digest`.

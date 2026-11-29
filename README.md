@@ -123,7 +123,7 @@ That's the whole protocol. Everything else is encoding details. See [`WHY.md`](.
 
 ## Status
 
-**v0, still changing.** Version 0.2.0 (2026-11-21) holds the rule changes since 0.1.0, anchored ballots among them; [`CHANGELOG.md`](./CHANGELOG.md) lists every version. Anything breaking before 1.0 will increment the minor version when it is released.
+**v0, still changing.** Version 0.3.0 (2026-11-29) anchors a ballot's signed bytes; 0.2.0 (2026-11-21) holds the rule changes since 0.1.0, anchored ballots among them; [`CHANGELOG.md`](./CHANGELOG.md) lists every version. Anything breaking before 1.0 will increment the minor version when it is released.
 
 ## Acknowledgements
 

@@ -1,0 +1,191 @@
+{
+  "description": "anchored poll (SPEC §4.6, §7.4): one signature published in four base64 texts (smp-prefixed, URL-safe and unpadded, wrapped in whitespace, and with its unused trailing bits set). Each decodes to the same bytes, so all four have one anchor_digest, the SHA-256 of the ballot with the signature in standard padded base64. Its stamp is in time and the ballot counts. A tallier that hashes the text as published finds no anchor",
+  "inputs": {
+    "poll": {
+      "v": 0,
+      "kind": "oc-vote/poll",
+      "creator": "bc1q0xcqpzrky6eff2g52qdye53xkk9jxkvrh6yhyw",
+      "question": "Do we ship the re-encoded ballot?",
+      "options": [
+        {
+          "id": "yes",
+          "label": "Ship it"
+        },
+        {
+          "id": "no",
+          "label": "Hold"
+        }
+      ],
+      "deadline": "2026-12-01T00:00:00Z",
+      "snapshot_block": 900000,
+      "weight_mode": "sats",
+      "weight_params": null,
+      "min_sats": 100000,
+      "min_days": 30,
+      "mode": "public",
+      "reveal_pk": null,
+      "tiebreak": "latest",
+      "notes": null,
+      "created_at": "2026-11-16T12:00:00Z",
+      "sig": {
+        "alg": "bip322",
+        "pubkey": "bc1q0xcqpzrky6eff2g52qdye53xkk9jxkvrh6yhyw",
+        "value": "AkgwRQIhAKJWJayiRmH62ohl0OIxe+/RNgfKQnka08tehw05NkviAiBYrkrRf2gHSIjpZpFsFwopFIbjG/edn8KruRHyUVbabwEhAxuExVZ7EmRAmV0+1aq6BWXXHhg0YEgZ/5wX9enV3QeP"
+      }
+    },
+    "ballots": [
+      {
+        "v": 0,
+        "kind": "oc-vote/ballot",
+        "poll_id": "4230c4d1982b6deccec6fa7284b8757bbd7becb4907765e953a46f475dd2c59f",
+        "voter": "bc1q0xcqpzrky6eff2g52qdye53xkk9jxkvrh6yhyw",
+        "option": "yes",
+        "attestation_id": null,
+        "secret": null,
+        "created_at": "2026-11-20T08:00:00Z",
+        "sig": {
+          "alg": "bip322",
+          "pubkey": "bc1q0xcqpzrky6eff2g52qdye53xkk9jxkvrh6yhyw",
+          "value": "smpAkcwRAIgL2e2JGDV6k9KAy0yBrZwqUwg0QlpfslR33rRmNeSJKwCICG85od0Ba7CGHiLC3k9T7KkcbTubbn2Dc+P2Im/+M36ASEDG4TFVnsSZECZXT7VqroFZdceGDRgSBn/nBf16dXdB48="
+        }
+      },
+      {
+        "v": 0,
+        "kind": "oc-vote/ballot",
+        "poll_id": "4230c4d1982b6deccec6fa7284b8757bbd7becb4907765e953a46f475dd2c59f",
+        "voter": "bc1q0xcqpzrky6eff2g52qdye53xkk9jxkvrh6yhyw",
+        "option": "yes",
+        "attestation_id": null,
+        "secret": null,
+        "created_at": "2026-11-20T08:00:00Z",
+        "sig": {
+          "alg": "bip322",
+          "pubkey": "bc1q0xcqpzrky6eff2g52qdye53xkk9jxkvrh6yhyw",
+          "value": "AkcwRAIgL2e2JGDV6k9KAy0yBrZwqUwg0QlpfslR33rRmNeSJKwCICG85od0Ba7CGHiLC3k9T7KkcbTubbn2Dc-P2Im_-M36ASEDG4TFVnsSZECZXT7VqroFZdceGDRgSBn_nBf16dXdB48"
+        }
+      },
+      {
+        "v": 0,
+        "kind": "oc-vote/ballot",
+        "poll_id": "4230c4d1982b6deccec6fa7284b8757bbd7becb4907765e953a46f475dd2c59f",
+        "voter": "bc1q0xcqpzrky6eff2g52qdye53xkk9jxkvrh6yhyw",
+        "option": "yes",
+        "attestation_id": null,
+        "secret": null,
+        "created_at": "2026-11-20T08:00:00Z",
+        "sig": {
+          "alg": "bip322",
+          "pubkey": "bc1q0xcqpzrky6eff2g52qdye53xkk9jxkvrh6yhyw",
+          "value": "\nAkcw RAIg L2e2 JGDV 6k9K Ay0y BrZw qUwg \n0Qlp fslR 33rR mNeS JKwC ICG8 5od0 Ba7C \nGHiL C3k9 T7Kk cbTu bbn2 Dc+P 2Im/ +M36 \nASED G4TF VnsS ZECZ XT7V qroF Zdce GDRg \nSBn/ nBf1 6dXd B48= \t"
+        }
+      },
+      {
+        "v": 0,
+        "kind": "oc-vote/ballot",
+        "poll_id": "4230c4d1982b6deccec6fa7284b8757bbd7becb4907765e953a46f475dd2c59f",
+        "voter": "bc1q0xcqpzrky6eff2g52qdye53xkk9jxkvrh6yhyw",
+        "option": "yes",
+        "attestation_id": null,
+        "secret": null,
+        "created_at": "2026-11-20T08:00:00Z",
+        "sig": {
+          "alg": "bip322",
+          "pubkey": "bc1q0xcqpzrky6eff2g52qdye53xkk9jxkvrh6yhyw",
+          "value": "AkcwRAIgL2e2JGDV6k9KAy0yBrZwqUwg0QlpfslR33rRmNeSJKwCICG85od0Ba7CGHiLC3k9T7KkcbTubbn2Dc+P2Im/+M36ASEDG4TFVnsSZECZXT7VqroFZdceGDRgSBn/nBf16dXdB49="
+        }
+      }
+    ],
+    "chain": {
+      "close_height": 925000,
+      "tip_height": 925042
+    },
+    "anchors": {
+      "388e95167378050a693d1c44d153f022e720796991eecf69b5b2cd8dc268edd0": 924990
+    }
+  },
+  "expected": {
+    "poll_id": "4230c4d1982b6deccec6fa7284b8757bbd7becb4907765e953a46f475dd2c59f",
+    "poll_canonical": "{\"created_at\":\"2026-11-16T12:00:00Z\",\"creator\":\"bc1q0xcqpzrky6eff2g52qdye53xkk9jxkvrh6yhyw\",\"deadline\":\"2026-12-01T00:00:00Z\",\"kind\":\"oc-vote/poll\",\"min_days\":30,\"min_sats\":100000,\"mode\":\"public\",\"notes\":null,\"options\":[{\"id\":\"yes\",\"label\":\"Ship it\"},{\"id\":\"no\",\"label\":\"Hold\"}],\"question\":\"Do we ship the re-encoded ballot?\",\"reveal_pk\":null,\"sig\":{\"alg\":\"bip322\",\"pubkey\":\"bc1q0xcqpzrky6eff2g52qdye53xkk9jxkvrh6yhyw\",\"value\":\"\"},\"snapshot_block\":900000,\"tiebreak\":\"latest\",\"v\":0,\"weight_mode\":\"sats\",\"weight_params\":null}\n",
+    "ballot_ids": [
+      "24ce62a304a3537780d72116494966c873f71adcd19e30cd19ed81c50a6379e1",
+      "24ce62a304a3537780d72116494966c873f71adcd19e30cd19ed81c50a6379e1",
+      "24ce62a304a3537780d72116494966c873f71adcd19e30cd19ed81c50a6379e1",
+      "24ce62a304a3537780d72116494966c873f71adcd19e30cd19ed81c50a6379e1"
+    ],
+    "ballot_canonicals": [
+      "{\"attestation_id\":null,\"created_at\":\"2026-11-20T08:00:00Z\",\"kind\":\"oc-vote/ballot\",\"option\":\"yes\",\"poll_id\":\"4230c4d1982b6deccec6fa7284b8757bbd7becb4907765e953a46f475dd2c59f\",\"secret\":null,\"sig\":{\"alg\":\"bip322\",\"pubkey\":\"bc1q0xcqpzrky6eff2g52qdye53xkk9jxkvrh6yhyw\",\"value\":\"\"},\"v\":0,\"voter\":\"bc1q0xcqpzrky6eff2g52qdye53xkk9jxkvrh6yhyw\"}\n",
+      "{\"attestation_id\":null,\"created_at\":\"2026-11-20T08:00:00Z\",\"kind\":\"oc-vote/ballot\",\"option\":\"yes\",\"poll_id\":\"4230c4d1982b6deccec6fa7284b8757bbd7becb4907765e953a46f475dd2c59f\",\"secret\":null,\"sig\":{\"alg\":\"bip322\",\"pubkey\":\"bc1q0xcqpzrky6eff2g52qdye53xkk9jxkvrh6yhyw\",\"value\":\"\"},\"v\":0,\"voter\":\"bc1q0xcqpzrky6eff2g52qdye53xkk9jxkvrh6yhyw\"}\n",
+      "{\"attestation_id\":null,\"created_at\":\"2026-11-20T08:00:00Z\",\"kind\":\"oc-vote/ballot\",\"option\":\"yes\",\"poll_id\":\"4230c4d1982b6deccec6fa7284b8757bbd7becb4907765e953a46f475dd2c59f\",\"secret\":null,\"sig\":{\"alg\":\"bip322\",\"pubkey\":\"bc1q0xcqpzrky6eff2g52qdye53xkk9jxkvrh6yhyw\",\"value\":\"\"},\"v\":0,\"voter\":\"bc1q0xcqpzrky6eff2g52qdye53xkk9jxkvrh6yhyw\"}\n",
+      "{\"attestation_id\":null,\"created_at\":\"2026-11-20T08:00:00Z\",\"kind\":\"oc-vote/ballot\",\"option\":\"yes\",\"poll_id\":\"4230c4d1982b6deccec6fa7284b8757bbd7becb4907765e953a46f475dd2c59f\",\"secret\":null,\"sig\":{\"alg\":\"bip322\",\"pubkey\":\"bc1q0xcqpzrky6eff2g52qdye53xkk9jxkvrh6yhyw\",\"value\":\"\"},\"v\":0,\"voter\":\"bc1q0xcqpzrky6eff2g52qdye53xkk9jxkvrh6yhyw\"}\n"
+    ],
+    "anchor_digests": [
+      "388e95167378050a693d1c44d153f022e720796991eecf69b5b2cd8dc268edd0",
+      "388e95167378050a693d1c44d153f022e720796991eecf69b5b2cd8dc268edd0",
+      "388e95167378050a693d1c44d153f022e720796991eecf69b5b2cd8dc268edd0",
+      "388e95167378050a693d1c44d153f022e720796991eecf69b5b2cd8dc268edd0"
+    ],
+    "tally_with_utxos": {
+      "utxo_snapshot": {
+        "bc1q0xcqpzrky6eff2g52qdye53xkk9jxkvrh6yhyw": [
+          {
+            "value": 250000,
+            "confirmed_height": 895000
+          }
+        ]
+      },
+      "expected_result": {
+        "state": "tallied",
+        "basis": "anchored",
+        "close_height": 925000,
+        "snapshot_block": 900000,
+        "turnout": {
+          "voters": 1,
+          "weight": 250000
+        },
+        "tallies": {
+          "yes": 250000,
+          "no": 0
+        },
+        "counted": [
+          "24ce62a304a3537780d72116494966c873f71adcd19e30cd19ed81c50a6379e1"
+        ]
+      }
+    }
+  },
+  "signature_check": {
+    "address_type": "p2wpkh",
+    "format": "bip322-simple",
+    "poll": {
+      "signed_message": "4230c4d1982b6deccec6fa7284b8757bbd7becb4907765e953a46f475dd2c59f",
+      "expected": {
+        "outcome": "ACCEPT"
+      }
+    },
+    "ballots": [
+      {
+        "signed_message": "24ce62a304a3537780d72116494966c873f71adcd19e30cd19ed81c50a6379e1",
+        "expected": {
+          "outcome": "ACCEPT"
+        }
+      },
+      {
+        "signed_message": "24ce62a304a3537780d72116494966c873f71adcd19e30cd19ed81c50a6379e1",
+        "expected": {
+          "outcome": "ACCEPT"
+        }
+      },
+      {
+        "signed_message": "24ce62a304a3537780d72116494966c873f71adcd19e30cd19ed81c50a6379e1",
+        "expected": {
+          "outcome": "ACCEPT"
+        }
+      },
+      {
+        "signed_message": "24ce62a304a3537780d72116494966c873f71adcd19e30cd19ed81c50a6379e1",
+        "expected": {
+          "outcome": "ACCEPT"
+        }
+      }
+    ]
+  }
+}

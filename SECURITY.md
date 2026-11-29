@@ -56,11 +56,16 @@ These are cryptographic correctness conditions that conforming implementations M
 4. **Never reveal or display partial tallies for a secret-mode poll** before a valid reveal event exists.
 5. **Verify `secret.commit`** at reveal time. Silently accepting a revealed option that doesn't match the commitment allows a malicious reveal ceremony to rewrite history.
 6. **Refuse polls whose `weight_mode` is unsupported.** Partial or fudged support is worse than rejection — it produces wrong tallies.
-7. **Enforce `poll.deadline`.** Ballots with `created_at > deadline` MUST be discarded. In an anchored poll, a final tally counts only ballots anchored at or below `H_close + G`, verified against block headers (`SPEC.md` §4.6, §10.8).
+7. **Enforce `poll.deadline`.** Ballots with `created_at > deadline` MUST be discarded. In an anchored poll, a final tally counts only ballots whose signed bytes are anchored at or below `H_close + G`, verified against block headers (`SPEC.md` §4.6, §10.8). A stamp over a `ballot_id` anchors nothing.
 
 ## Known cryptographic caveats
 
-- **Signature malleability.** Schnorr (P2TR) signatures are non-malleable. ECDSA (P2PKH) signatures are technically malleable, but since `ballot_id` is bound into the signed message and is itself a hash of the canonical bytes, malleated re-issues still require the voter's private key.
+- **Signature malleability.** Since `ballot_id` is bound into the signed message and is itself a hash of the canonical bytes, another form of a signature signs the same ballot and changes nothing in it. Another base64 text of a signature is not another form: `anchor_digest` hashes the decoded signature in canonical text (`SPEC.md` §7.4), so every re-encoding has one digest. What remains is these, read on the reference verifier, `@orangecheck/bip322`:
+  - A BIP-322 simple signature from a P2WPKH or P2SH-P2WPKH address has no second form: it is held to strict DER, low S, `SIGHASH_ALL`, minimal CompactSizes and a witness that parses exactly.
+  - A P2TR signature has none either. Schnorr signatures are non-malleable, and the 64-byte and 65-byte forms sign different sighashes, so neither is made from the other.
+  - A legacy BIP-137 signature has up to eight forms that verify. The verifier reads only the recovery id from the header byte, so four header bytes carry one signature, and each also verifies with S replaced by n − S and the recovery parity flipped.
+
+  In an anchored poll each such form is another copy with its own `anchor_digest`, so a ballot has at most eight anchor lookups per signature. Each is made only after the signature it comes from, so it never anchors the ballot earlier (`SPEC.md` §4.6). Test vector v29 pins one.
 - **No side-channel guarantees.** JavaScript crypto libraries (including `@noble/*`) make best-effort constant-time operations but run on a potentially hostile host. Secret-mode poll creators handling `reveal_sk` on a shared/corporate/untrusted machine are at risk.
 - **Nonce randomness relies on the platform.** `crypto.getRandomValues` is backed by the OS CSPRNG. A broken embedded browser compromises the creator's reveal_sk entropy.
 - **X25519 and secp256k1 are not post-quantum.** A PQ-capable adversary breaks both. No PQ layer in v0.
@@ -72,6 +77,13 @@ The following scenarios were considered during design. Each is either mitigated,
 ### Scenario 1: Whale buys a voter's private key off-chain and votes with it
 
 **Mitigation:** None possible at the protocol layer. If a voter sells or leaks their private key, the key's holder is the voter. This is identical to every signature-based authentication system and to Bitcoin itself.
+
+**In an anchored poll, a key acts as of when it is held** (`SPEC.md` §4.6). A ballot counts in a final tally only if a block at or below `H_close + G` anchors its signed bytes, so a signature made after that block never counts: a key that leaks after it cannot add, change or withdraw a ballot in that poll's final tally, however long the poll's tallies are re-run. What remains is a key held before then:
+
+- **Under `tiebreak: latest`**, whoever holds the voter's key during the poll can replace the voter's ballot with one anchored later, at or below `H_close + G`.
+- **Under `tiebreak: first`**, they can replace it only when the voter's own ballot is not anchored in a lower block than theirs. At the same height `created_at` decides, and the signer chooses it.
+- **In a provisional tally**, an unanchored ballot sorts after every anchored one (`SPEC.md` §8), so under `latest` a fresh ballot stands for the voter until the tally is final.
+- **A re-encoded signature** has the voter's own `anchor_digest` (`SPEC.md` §7.4). **A malleated one** is made from one already seen, so a stamp over it is never earlier than the voter's own signature (`SPEC.md` §4.6).
 
 ### Scenario 2: Creator rewrites a poll after ballots are cast
 

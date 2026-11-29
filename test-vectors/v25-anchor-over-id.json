@@ -1,0 +1,126 @@
+{
+  "description": "anchored poll (SPEC §4.6): bob's only stamp is over his ballot_id, at a height in time, and anchors nothing, so his ballot is dropped from the final tally (E_NOT_ANCHORED); carol's stamp is over her ballot's anchor_digest and counts",
+  "inputs": {
+    "poll": {
+      "v": 0,
+      "kind": "oc-vote/poll",
+      "creator": "bc1qalice",
+      "question": "Which stamp anchors a ballot?",
+      "options": [
+        {
+          "id": "yes",
+          "label": "Yes"
+        },
+        {
+          "id": "no",
+          "label": "No"
+        }
+      ],
+      "deadline": "2026-12-01T00:00:00Z",
+      "snapshot_block": 900000,
+      "weight_mode": "sats",
+      "weight_params": null,
+      "min_sats": 0,
+      "min_days": 0,
+      "mode": "public",
+      "reveal_pk": null,
+      "tiebreak": "latest",
+      "notes": null,
+      "created_at": "2026-11-16T12:00:00Z",
+      "sig": {
+        "alg": "bip322",
+        "pubkey": "bc1qalice",
+        "value": "YmMxcWFsaWNlLXNpZ25hdHVyZS1mYWtlLWZvci10ZXN0LXZlY3Rvcg=="
+      }
+    },
+    "ballots": [
+      {
+        "v": 0,
+        "kind": "oc-vote/ballot",
+        "poll_id": "b2e13fba623dde2719058a2e5f1b93e4c5ec3f0bc0653093b12380526e26ad16",
+        "voter": "bc1qbob",
+        "option": "yes",
+        "attestation_id": null,
+        "secret": null,
+        "created_at": "2026-11-20T09:00:00Z",
+        "sig": {
+          "alg": "bip322",
+          "pubkey": "bc1qbob",
+          "value": "YmMxcWJvYi1zaWduYXR1cmUtZmFrZS1mb3ItdGVzdC12ZWN0b3I="
+        }
+      },
+      {
+        "v": 0,
+        "kind": "oc-vote/ballot",
+        "poll_id": "b2e13fba623dde2719058a2e5f1b93e4c5ec3f0bc0653093b12380526e26ad16",
+        "voter": "bc1qcarol",
+        "option": "no",
+        "attestation_id": null,
+        "secret": null,
+        "created_at": "2026-11-21T09:00:00Z",
+        "sig": {
+          "alg": "bip322",
+          "pubkey": "bc1qcarol",
+          "value": "YmMxcWNhcm9sLXNpZ25hdHVyZS1mYWtlLWZvci10ZXN0LXZlY3Rvcg=="
+        }
+      }
+    ],
+    "chain": {
+      "close_height": 925000,
+      "tip_height": 925042
+    },
+    "anchors": {
+      "f339274dd02fee5ccfa5b5449841412d8b1c6096d03e057b7d3add3215681e4b": 924950,
+      "a8f244b1ee5535735bfac705090948c6e19314a4802b28b19d8f71d835ae6e95": 924960
+    }
+  },
+  "expected": {
+    "poll_id": "b2e13fba623dde2719058a2e5f1b93e4c5ec3f0bc0653093b12380526e26ad16",
+    "poll_canonical": "{\"created_at\":\"2026-11-16T12:00:00Z\",\"creator\":\"bc1qalice\",\"deadline\":\"2026-12-01T00:00:00Z\",\"kind\":\"oc-vote/poll\",\"min_days\":0,\"min_sats\":0,\"mode\":\"public\",\"notes\":null,\"options\":[{\"id\":\"yes\",\"label\":\"Yes\"},{\"id\":\"no\",\"label\":\"No\"}],\"question\":\"Which stamp anchors a ballot?\",\"reveal_pk\":null,\"sig\":{\"alg\":\"bip322\",\"pubkey\":\"bc1qalice\",\"value\":\"\"},\"snapshot_block\":900000,\"tiebreak\":\"latest\",\"v\":0,\"weight_mode\":\"sats\",\"weight_params\":null}\n",
+    "ballot_ids": [
+      "f339274dd02fee5ccfa5b5449841412d8b1c6096d03e057b7d3add3215681e4b",
+      "fd7c9290a238419663a31bd3ef30b733f764058ba6c13d48ead6a73538485ef7"
+    ],
+    "ballot_canonicals": [
+      "{\"attestation_id\":null,\"created_at\":\"2026-11-20T09:00:00Z\",\"kind\":\"oc-vote/ballot\",\"option\":\"yes\",\"poll_id\":\"b2e13fba623dde2719058a2e5f1b93e4c5ec3f0bc0653093b12380526e26ad16\",\"secret\":null,\"sig\":{\"alg\":\"bip322\",\"pubkey\":\"bc1qbob\",\"value\":\"\"},\"v\":0,\"voter\":\"bc1qbob\"}\n",
+      "{\"attestation_id\":null,\"created_at\":\"2026-11-21T09:00:00Z\",\"kind\":\"oc-vote/ballot\",\"option\":\"no\",\"poll_id\":\"b2e13fba623dde2719058a2e5f1b93e4c5ec3f0bc0653093b12380526e26ad16\",\"secret\":null,\"sig\":{\"alg\":\"bip322\",\"pubkey\":\"bc1qcarol\",\"value\":\"\"},\"v\":0,\"voter\":\"bc1qcarol\"}\n"
+    ],
+    "anchor_digests": [
+      "78a627c61fc412619c7b0e7bb8bee9d8ffabca59b0ea188fe9ec93ef040c1f13",
+      "a8f244b1ee5535735bfac705090948c6e19314a4802b28b19d8f71d835ae6e95"
+    ],
+    "tally_with_utxos": {
+      "utxo_snapshot": {
+        "bc1qbob": [
+          {
+            "value": 100000,
+            "confirmed_height": 890000
+          }
+        ],
+        "bc1qcarol": [
+          {
+            "value": 300000,
+            "confirmed_height": 890000
+          }
+        ]
+      },
+      "expected_result": {
+        "state": "tallied",
+        "basis": "anchored",
+        "close_height": 925000,
+        "snapshot_block": 900000,
+        "turnout": {
+          "voters": 1,
+          "weight": 300000
+        },
+        "tallies": {
+          "yes": 0,
+          "no": 300000
+        },
+        "counted": [
+          "fd7c9290a238419663a31bd3ef30b733f764058ba6c13d48ead6a73538485ef7"
+        ]
+      }
+    }
+  }
+}

@@ -62,7 +62,7 @@
       "tip_height": 925041
     },
     "anchors": {
-      "00f615aba5032bf7d87c0512990124e19cb6352c818e649b1bcfef5f42ab2efe": 924995
+      "bc3e1dabf033538da8beeb3a6554c6f76c10f5adf80f123eafe62f3da7ed1235": 924995
     },
     "reveal": {
       "v": 0,
@@ -88,6 +88,9 @@
     ],
     "ballot_canonicals": [
       "{\"attestation_id\":null,\"created_at\":\"2026-11-20T09:00:00Z\",\"kind\":\"oc-vote/ballot\",\"option\":null,\"poll_id\":\"c8c8937da92b1d68951a42bd2bf73606a0ce56e69d91241c7a6186bac303580a\",\"secret\":{\"commit\":\"1727127a0d61a5b16d26cb3d3c6d08b0ce55bb02ffd6150ccc54885ec6d29de1\",\"envelope\":{\"kind\":\"identity\",\"note\":\"placeholder; real envelope is produced by oc-lock-core\",\"v\":2}},\"sig\":{\"alg\":\"bip322\",\"pubkey\":\"bc1qbob\",\"value\":\"\"},\"v\":0,\"voter\":\"bc1qbob\"}\n"
+    ],
+    "anchor_digests": [
+      "bc3e1dabf033538da8beeb3a6554c6f76c10f5adf80f123eafe62f3da7ed1235"
     ],
     "reveal_id": "0833a42fea21b4c2d64ad1ed3f4e7d6d016b5a96d8f4edf5700ee3e5cae9a7d9",
     "reveal_canonical": "{\"kind\":\"oc-vote/reveal\",\"poll_id\":\"c8c8937da92b1d68951a42bd2bf73606a0ce56e69d91241c7a6186bac303580a\",\"reveal_sk\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"revealed_at\":\"2026-12-01T00:01:00Z\",\"sig\":{\"alg\":\"bip322\",\"pubkey\":\"bc1qalice\",\"value\":\"\"},\"v\":0}\n",

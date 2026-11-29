@@ -1,0 +1,144 @@
+{
+  "description": "anchored poll (SPEC §4.6): two copies of one ballot, each signed by the voter, differ only in sig.value. The first copy is stamped four blocks after H_close + G, the second in time. Each copy is anchored by its own anchor_digest, the ballot takes the lower anchor, and it counts in the final tally",
+  "inputs": {
+    "poll": {
+      "v": 0,
+      "kind": "oc-vote/poll",
+      "creator": "bc1p5e6v9v2j5wp3y6c79gaqdqltq7jdv45fswnnm7exmmp2020mqepsmcx06p",
+      "question": "Do we ship?",
+      "options": [
+        {
+          "id": "yes",
+          "label": "Ship it"
+        },
+        {
+          "id": "no",
+          "label": "Hold"
+        }
+      ],
+      "deadline": "2026-12-01T00:00:00Z",
+      "snapshot_block": 900000,
+      "weight_mode": "sats",
+      "weight_params": null,
+      "min_sats": 100000,
+      "min_days": 30,
+      "mode": "public",
+      "reveal_pk": null,
+      "tiebreak": "latest",
+      "notes": null,
+      "created_at": "2026-11-16T12:00:00Z",
+      "sig": {
+        "alg": "bip322",
+        "pubkey": "bc1p5e6v9v2j5wp3y6c79gaqdqltq7jdv45fswnnm7exmmp2020mqepsmcx06p",
+        "value": "AUEdCIFnQPZvKgRBH7HeHNP0eRHDK6EdUPA7R/cTYrKgMijHIFIE4DVGwcHOvbW3yephTRFM/4kmq5DUMUKdjq0AAQ=="
+      }
+    },
+    "ballots": [
+      {
+        "v": 0,
+        "kind": "oc-vote/ballot",
+        "poll_id": "5c2fbf5a0c54a2f4ff851e981bc064c6aabc9bdf2c7981baa1c2d2b49b003163",
+        "voter": "bc1p5e6v9v2j5wp3y6c79gaqdqltq7jdv45fswnnm7exmmp2020mqepsmcx06p",
+        "option": "yes",
+        "attestation_id": null,
+        "secret": null,
+        "created_at": "2026-11-20T09:15:00Z",
+        "sig": {
+          "alg": "bip322",
+          "pubkey": "bc1p5e6v9v2j5wp3y6c79gaqdqltq7jdv45fswnnm7exmmp2020mqepsmcx06p",
+          "value": "AUG7QbWc1G5jzJNeH1JDwGqpokyiDIN4MWINZBFGFAnjjntXJFJZlC+kqNdO+8moGf7fXMiriyPWvcVeU4L2d4QwAQ=="
+        }
+      },
+      {
+        "v": 0,
+        "kind": "oc-vote/ballot",
+        "poll_id": "5c2fbf5a0c54a2f4ff851e981bc064c6aabc9bdf2c7981baa1c2d2b49b003163",
+        "voter": "bc1p5e6v9v2j5wp3y6c79gaqdqltq7jdv45fswnnm7exmmp2020mqepsmcx06p",
+        "option": "yes",
+        "attestation_id": null,
+        "secret": null,
+        "created_at": "2026-11-20T09:15:00Z",
+        "sig": {
+          "alg": "bip322",
+          "pubkey": "bc1p5e6v9v2j5wp3y6c79gaqdqltq7jdv45fswnnm7exmmp2020mqepsmcx06p",
+          "value": "AUFZ3WIXoySAnbiH8YGi+RMwrEEhm/ItLb6ipBCEdqQMQfiUUW8Uvs0WUU2SDPN/LYnvvjGv/wW4dshDVb+QDDxEAQ=="
+        }
+      }
+    ],
+    "chain": {
+      "close_height": 925000,
+      "tip_height": 925042
+    },
+    "anchors": {
+      "9cd47d2b079684b1f4db632a5c59720317444abd7fe983d7d25c2ec4127d8804": 925040,
+      "22373b613b28c02827d4512851e6d5321e97540e3eef52f6e8083de41171a612": 924990
+    }
+  },
+  "expected": {
+    "poll_id": "5c2fbf5a0c54a2f4ff851e981bc064c6aabc9bdf2c7981baa1c2d2b49b003163",
+    "poll_canonical": "{\"created_at\":\"2026-11-16T12:00:00Z\",\"creator\":\"bc1p5e6v9v2j5wp3y6c79gaqdqltq7jdv45fswnnm7exmmp2020mqepsmcx06p\",\"deadline\":\"2026-12-01T00:00:00Z\",\"kind\":\"oc-vote/poll\",\"min_days\":30,\"min_sats\":100000,\"mode\":\"public\",\"notes\":null,\"options\":[{\"id\":\"yes\",\"label\":\"Ship it\"},{\"id\":\"no\",\"label\":\"Hold\"}],\"question\":\"Do we ship?\",\"reveal_pk\":null,\"sig\":{\"alg\":\"bip322\",\"pubkey\":\"bc1p5e6v9v2j5wp3y6c79gaqdqltq7jdv45fswnnm7exmmp2020mqepsmcx06p\",\"value\":\"\"},\"snapshot_block\":900000,\"tiebreak\":\"latest\",\"v\":0,\"weight_mode\":\"sats\",\"weight_params\":null}\n",
+    "ballot_ids": [
+      "4d22deed1ccb4bcfc9a18d1d1a17e14b5a650c25e1fc66e44f621587fb07070d",
+      "4d22deed1ccb4bcfc9a18d1d1a17e14b5a650c25e1fc66e44f621587fb07070d"
+    ],
+    "ballot_canonicals": [
+      "{\"attestation_id\":null,\"created_at\":\"2026-11-20T09:15:00Z\",\"kind\":\"oc-vote/ballot\",\"option\":\"yes\",\"poll_id\":\"5c2fbf5a0c54a2f4ff851e981bc064c6aabc9bdf2c7981baa1c2d2b49b003163\",\"secret\":null,\"sig\":{\"alg\":\"bip322\",\"pubkey\":\"bc1p5e6v9v2j5wp3y6c79gaqdqltq7jdv45fswnnm7exmmp2020mqepsmcx06p\",\"value\":\"\"},\"v\":0,\"voter\":\"bc1p5e6v9v2j5wp3y6c79gaqdqltq7jdv45fswnnm7exmmp2020mqepsmcx06p\"}\n",
+      "{\"attestation_id\":null,\"created_at\":\"2026-11-20T09:15:00Z\",\"kind\":\"oc-vote/ballot\",\"option\":\"yes\",\"poll_id\":\"5c2fbf5a0c54a2f4ff851e981bc064c6aabc9bdf2c7981baa1c2d2b49b003163\",\"secret\":null,\"sig\":{\"alg\":\"bip322\",\"pubkey\":\"bc1p5e6v9v2j5wp3y6c79gaqdqltq7jdv45fswnnm7exmmp2020mqepsmcx06p\",\"value\":\"\"},\"v\":0,\"voter\":\"bc1p5e6v9v2j5wp3y6c79gaqdqltq7jdv45fswnnm7exmmp2020mqepsmcx06p\"}\n"
+    ],
+    "anchor_digests": [
+      "9cd47d2b079684b1f4db632a5c59720317444abd7fe983d7d25c2ec4127d8804",
+      "22373b613b28c02827d4512851e6d5321e97540e3eef52f6e8083de41171a612"
+    ],
+    "tally_with_utxos": {
+      "utxo_snapshot": {
+        "bc1p5e6v9v2j5wp3y6c79gaqdqltq7jdv45fswnnm7exmmp2020mqepsmcx06p": [
+          {
+            "value": 250000,
+            "confirmed_height": 895000
+          }
+        ]
+      },
+      "expected_result": {
+        "state": "tallied",
+        "basis": "anchored",
+        "close_height": 925000,
+        "snapshot_block": 900000,
+        "turnout": {
+          "voters": 1,
+          "weight": 250000
+        },
+        "tallies": {
+          "yes": 250000,
+          "no": 0
+        },
+        "counted": [
+          "4d22deed1ccb4bcfc9a18d1d1a17e14b5a650c25e1fc66e44f621587fb07070d"
+        ]
+      }
+    }
+  },
+  "signature_check": {
+    "address_type": "p2tr",
+    "format": "bip322-simple",
+    "poll": {
+      "signed_message": "5c2fbf5a0c54a2f4ff851e981bc064c6aabc9bdf2c7981baa1c2d2b49b003163",
+      "expected": {
+        "outcome": "ACCEPT"
+      }
+    },
+    "ballots": [
+      {
+        "signed_message": "4d22deed1ccb4bcfc9a18d1d1a17e14b5a650c25e1fc66e44f621587fb07070d",
+        "expected": {
+          "outcome": "ACCEPT"
+        }
+      },
+      {
+        "signed_message": "4d22deed1ccb4bcfc9a18d1d1a17e14b5a650c25e1fc66e44f621587fb07070d",
+        "expected": {
+          "outcome": "ACCEPT"
+        }
+      }
+    ]
+  }
+}

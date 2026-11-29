@@ -55,7 +55,7 @@
       "tip_height": 925003
     },
     "anchors": {
-      "eabeb2d3007c19b87999acd386da35701127e5d46ba91247427777466cb15338": 924970
+      "618cabaa274afc874bf0b363d1167df510ae15b89922844df155b6fc1606771b": 924970
     }
   },
   "expected": {
@@ -66,6 +66,9 @@
     ],
     "ballot_canonicals": [
       "{\"attestation_id\":null,\"created_at\":\"2026-11-20T09:00:00Z\",\"kind\":\"oc-vote/ballot\",\"option\":\"yes\",\"poll_id\":\"df538742603e28bfdd32db7b632e87590d9f92966b20fc2eee84a6374660bf54\",\"secret\":null,\"sig\":{\"alg\":\"bip322\",\"pubkey\":\"bc1qbob\",\"value\":\"\"},\"v\":0,\"voter\":\"bc1qbob\"}\n"
+    ],
+    "anchor_digests": [
+      "618cabaa274afc874bf0b363d1167df510ae15b89922844df155b6fc1606771b"
     ],
     "tally_with_utxos": {
       "utxo_snapshot": {

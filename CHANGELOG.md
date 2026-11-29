@@ -4,6 +4,56 @@ All notable changes to the OC Vote protocol and reference SDK.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.3.0] — 2026-11-29
+
+Before 1.0, a minor version can change the wire. This one changes which stamps anchor a ballot.
+
+### 2026-11-29 — a ballot's anchor covers its signature
+
+No canonicalization, id or signature change. `poll_id`, `ballot_id` and `reveal_id` are unchanged.
+
+- **§4.6.** A ballot's OC Stamp covers the signed ballot: `content.hash` is
+  `"sha256:" || anchor_digest`, the SHA-256 of the ballot's canonical bytes
+  with its signature in canonical text, and `content.length` their length. A stamp over
+  a `ballot_id` anchors nothing. The section says why one digest over the
+  signed bytes is enough for a record with one signature, while a record with
+  several needs a digest over its id and each signature apart.
+- **§4.6, copies.** Copies of one ballot can differ in `sig.value`. Copies
+  whose signature decodes to the same bytes share one `anchor_digest`; copies
+  whose bytes differ each have their own, found with `#t`
+  `sha256:<anchor_digest>`. `anchor_height` is the lowest verified anchor over
+  the copies whose signature the tallier verified; a digest is never computed
+  for a copy whose signature fails. A malleated signature can only be stamped
+  after the signature it comes from, so it never anchors a ballot earlier. A
+  client SHOULD publish `sig.value` in standard padded base64, and an anchorer
+  stamps `anchor_digest`.
+- **§6.5.** In an anchored poll a tallier keeps one verified copy per distinct
+  signature bytes.
+- **§7.4 (new).** Computing `anchor_digest`. A tallier decodes `sig.value` as
+  the reference verifier does (an `smp` prefix dropped, whitespace ignored,
+  either RFC 4648 alphabet, padding optional, unused bits ignored) and hashes
+  it re-encoded as standard padded base64, so every text of one signature has
+  one digest.
+- **§8.** The tally takes `anchor_of`, a digest's lowest verified anchor, and
+  computes each ballot's anchor height from its copies that pass step 1.
+- **§10.8, §15, SECURITY.** The same rule. SECURITY Scenario 1 says what a key
+  held during an anchored poll can still do under each tiebreak, and what a key
+  that leaks after `H_close + G` cannot. The malleability caveat lists the
+  forms of a signature that verify and have their own digest: a legacy
+  BIP-137 signature's, at most eight.
+- **Test vectors.** v08–v11 and v13–v15 key `inputs.anchors` by
+  `anchor_digest` and list `expected.anchor_digests`; their results are
+  unchanged. New: v25 (a stamp over a `ballot_id` anchors nothing), v26 (a
+  stamp over a copy whose signature fails anchors nothing), v27 (two copies the
+  voter signed apart: the lower anchor counts), v28 (one signature in four
+  base64 texts: one digest) and v29 (a BIP-137 signature and a malleated form:
+  two digests, the lower anchor counts). v26–v29 carry real signatures, and
+  their `signature_check` lists each copy in `ballots`.
+  `scripts/validate-vectors.mjs` checks every `anchor_digest`.
+- **Clients.** A voter's client and an anchorer stamp a ballot once it is
+  signed, over its signed bytes. Stamps made under 0.2.0 anchor nothing under
+  0.3.0; an anchorer stamps the ballots of open polls again.
+
 ## [0.2.0] — 2026-11-21
 
 Every change since 0.1.0, newest first, under the date each was made. Before 1.0, a minor version can change the wire.

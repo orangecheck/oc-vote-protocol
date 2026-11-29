@@ -1,0 +1,144 @@
+{
+  "description": "anchored poll (SPEC §4.6, SECURITY.md): a P2PKH ballot signed in the legacy BIP-137 form, and a malleated form of its signature with another header byte for the same recovery id, S replaced by n - S and the recovery parity flipped. Both verify. Their bytes differ, so each has its own anchor_digest. The signature as signed is stamped five blocks after H_close + G, the malleated form in time. The ballot takes the lower anchor and counts. A tallier that folds the malleated form into the signature it came from finds only the late anchor and drops the ballot",
+  "inputs": {
+    "poll": {
+      "v": 0,
+      "kind": "oc-vote/poll",
+      "creator": "16yH2E12NYA5pg1d4BB7wtXXnBTZ8Lws7L",
+      "question": "Do we ship the malleated ballot?",
+      "options": [
+        {
+          "id": "yes",
+          "label": "Ship it"
+        },
+        {
+          "id": "no",
+          "label": "Hold"
+        }
+      ],
+      "deadline": "2026-12-01T00:00:00Z",
+      "snapshot_block": 900000,
+      "weight_mode": "sats",
+      "weight_params": null,
+      "min_sats": 100000,
+      "min_days": 30,
+      "mode": "public",
+      "reveal_pk": null,
+      "tiebreak": "latest",
+      "notes": null,
+      "created_at": "2026-11-16T12:00:00Z",
+      "sig": {
+        "alg": "bip322",
+        "pubkey": "16yH2E12NYA5pg1d4BB7wtXXnBTZ8Lws7L",
+        "value": "H8qFItExd3y7AL/+Zoh1KpRNuCCuf6AOABSdrGPIvj/PcK8NSThPv+GW+SFA72InWH7dvzrmvHrRt7n5mukwlzM="
+      }
+    },
+    "ballots": [
+      {
+        "v": 0,
+        "kind": "oc-vote/ballot",
+        "poll_id": "74740b32879118f3f45b0e50734a4becb717ca11aee1ef319507d7f82f8adeae",
+        "voter": "16yH2E12NYA5pg1d4BB7wtXXnBTZ8Lws7L",
+        "option": "yes",
+        "attestation_id": null,
+        "secret": null,
+        "created_at": "2026-11-20T09:15:00Z",
+        "sig": {
+          "alg": "bip322",
+          "pubkey": "16yH2E12NYA5pg1d4BB7wtXXnBTZ8Lws7L",
+          "value": "HwHpq+2LqLhbgygTIylPj4VemcVc5lMyt28fMYenNTCBOcjwElD6gjGY9yP3WGtLx/vVPmWWjOqsLcPp7W3Ss64="
+        }
+      },
+      {
+        "v": 0,
+        "kind": "oc-vote/ballot",
+        "poll_id": "74740b32879118f3f45b0e50734a4becb717ca11aee1ef319507d7f82f8adeae",
+        "voter": "16yH2E12NYA5pg1d4BB7wtXXnBTZ8Lws7L",
+        "option": "yes",
+        "attestation_id": null,
+        "secret": null,
+        "created_at": "2026-11-20T09:15:00Z",
+        "sig": {
+          "alg": "bip322",
+          "pubkey": "16yH2E12NYA5pg1d4BB7wtXXnBTZ8Lws7L",
+          "value": "HAHpq+2LqLhbgygTIylPj4VemcVc5lMyt28fMYenNTCBxjcP7a8Ffc5nCNwIp5S0Nr7ZnoEYu7WPkg50n2JjjZM="
+        }
+      }
+    ],
+    "chain": {
+      "close_height": 925000,
+      "tip_height": 925042
+    },
+    "anchors": {
+      "d921f0cdbe310f48b16ede99f2663bff611d917cf99f1dd411bf0200cc1fce2e": 925041,
+      "778a0611597157772b23a8a0efabaf051af7c18255f7c11cf1ca7aa36f6fdd06": 924995
+    }
+  },
+  "expected": {
+    "poll_id": "74740b32879118f3f45b0e50734a4becb717ca11aee1ef319507d7f82f8adeae",
+    "poll_canonical": "{\"created_at\":\"2026-11-16T12:00:00Z\",\"creator\":\"16yH2E12NYA5pg1d4BB7wtXXnBTZ8Lws7L\",\"deadline\":\"2026-12-01T00:00:00Z\",\"kind\":\"oc-vote/poll\",\"min_days\":30,\"min_sats\":100000,\"mode\":\"public\",\"notes\":null,\"options\":[{\"id\":\"yes\",\"label\":\"Ship it\"},{\"id\":\"no\",\"label\":\"Hold\"}],\"question\":\"Do we ship the malleated ballot?\",\"reveal_pk\":null,\"sig\":{\"alg\":\"bip322\",\"pubkey\":\"16yH2E12NYA5pg1d4BB7wtXXnBTZ8Lws7L\",\"value\":\"\"},\"snapshot_block\":900000,\"tiebreak\":\"latest\",\"v\":0,\"weight_mode\":\"sats\",\"weight_params\":null}\n",
+    "ballot_ids": [
+      "c941c9029105c6811ae4a96a54370e554c127b6d554517d02a6315798be2ace9",
+      "c941c9029105c6811ae4a96a54370e554c127b6d554517d02a6315798be2ace9"
+    ],
+    "ballot_canonicals": [
+      "{\"attestation_id\":null,\"created_at\":\"2026-11-20T09:15:00Z\",\"kind\":\"oc-vote/ballot\",\"option\":\"yes\",\"poll_id\":\"74740b32879118f3f45b0e50734a4becb717ca11aee1ef319507d7f82f8adeae\",\"secret\":null,\"sig\":{\"alg\":\"bip322\",\"pubkey\":\"16yH2E12NYA5pg1d4BB7wtXXnBTZ8Lws7L\",\"value\":\"\"},\"v\":0,\"voter\":\"16yH2E12NYA5pg1d4BB7wtXXnBTZ8Lws7L\"}\n",
+      "{\"attestation_id\":null,\"created_at\":\"2026-11-20T09:15:00Z\",\"kind\":\"oc-vote/ballot\",\"option\":\"yes\",\"poll_id\":\"74740b32879118f3f45b0e50734a4becb717ca11aee1ef319507d7f82f8adeae\",\"secret\":null,\"sig\":{\"alg\":\"bip322\",\"pubkey\":\"16yH2E12NYA5pg1d4BB7wtXXnBTZ8Lws7L\",\"value\":\"\"},\"v\":0,\"voter\":\"16yH2E12NYA5pg1d4BB7wtXXnBTZ8Lws7L\"}\n"
+    ],
+    "anchor_digests": [
+      "d921f0cdbe310f48b16ede99f2663bff611d917cf99f1dd411bf0200cc1fce2e",
+      "778a0611597157772b23a8a0efabaf051af7c18255f7c11cf1ca7aa36f6fdd06"
+    ],
+    "tally_with_utxos": {
+      "utxo_snapshot": {
+        "16yH2E12NYA5pg1d4BB7wtXXnBTZ8Lws7L": [
+          {
+            "value": 250000,
+            "confirmed_height": 895000
+          }
+        ]
+      },
+      "expected_result": {
+        "state": "tallied",
+        "basis": "anchored",
+        "close_height": 925000,
+        "snapshot_block": 900000,
+        "turnout": {
+          "voters": 1,
+          "weight": 250000
+        },
+        "tallies": {
+          "yes": 250000,
+          "no": 0
+        },
+        "counted": [
+          "c941c9029105c6811ae4a96a54370e554c127b6d554517d02a6315798be2ace9"
+        ]
+      }
+    }
+  },
+  "signature_check": {
+    "address_type": "p2pkh",
+    "format": "bip137",
+    "poll": {
+      "signed_message": "74740b32879118f3f45b0e50734a4becb717ca11aee1ef319507d7f82f8adeae",
+      "expected": {
+        "outcome": "ACCEPT"
+      }
+    },
+    "ballots": [
+      {
+        "signed_message": "c941c9029105c6811ae4a96a54370e554c127b6d554517d02a6315798be2ace9",
+        "expected": {
+          "outcome": "ACCEPT"
+        }
+      },
+      {
+        "signed_message": "c941c9029105c6811ae4a96a54370e554c127b6d554517d02a6315798be2ace9",
+        "expected": {
+          "outcome": "ACCEPT"
+        }
+      }
+    ]
+  }
+}
