@@ -62,10 +62,12 @@ These are cryptographic correctness conditions that conforming implementations M
 
 - **Signature malleability.** Since `ballot_id` is bound into the signed message and is itself a hash of the canonical bytes, another form of a signature signs the same ballot and changes nothing in it. Another base64 text of a signature is not another form: `anchor_digest` hashes the decoded signature in canonical text (`SPEC.md` §7.4), so every re-encoding has one digest. What remains is these, read on the reference verifier, `@orangecheck/bip322`:
   - A BIP-322 simple signature from a P2WPKH or P2SH-P2WPKH address has no second form: it is held to strict DER, low S, `SIGHASH_ALL`, minimal CompactSizes and a witness that parses exactly.
-  - A P2TR signature has none either. Schnorr signatures are non-malleable, and the 64-byte and 65-byte forms sign different sighashes, so neither is made from the other.
-  - A legacy BIP-137 signature has up to eight forms that verify. The verifier reads only the recovery id from the header byte, so four header bytes carry one signature, and each also verifies with S replaced by n − S and the recovery parity flipped.
+  - A BIP-322 simple P2TR signature has none either. Schnorr signatures are non-malleable, and the 64-byte and 65-byte forms sign different sighashes, so neither is made from the other.
+  - A legacy BIP-137 signature has up to eight forms that verify. The verifier takes one for a P2PKH address and also for a P2WPKH, P2SH-P2WPKH or P2TR address (it reads a 65-byte value as BIP-137), so a voter at any of these can sign in this form. It reads only the recovery id from the header byte, so four header bytes carry one signature, and each also verifies with S replaced by n − S and the recovery parity flipped.
 
   In an anchored poll each such form is another copy with its own `anchor_digest`, so a ballot has at most eight anchor lookups per signature. Each is made only after the signature it comes from, so it never anchors the ballot earlier (`SPEC.md` §4.6). Test vector v29 pins one.
+
+  The same bytes can also verify in one text and fail in another: `smp` in front of a BIP-137 signature makes the verifier read it as a BIP-322 simple signature, and it fails. Anyone can publish that copy, so a tallier verifies each copy before it groups copies by their signature bytes (`SPEC.md` §4.6). Test vector v30 pins it.
 - **No side-channel guarantees.** JavaScript crypto libraries (including `@noble/*`) make best-effort constant-time operations but run on a potentially hostile host. Secret-mode poll creators handling `reveal_sk` on a shared/corporate/untrusted machine are at risk.
 - **Nonce randomness relies on the platform.** `crypto.getRandomValues` is backed by the OS CSPRNG. A broken embedded browser compromises the creator's reveal_sk entropy.
 - **X25519 and secp256k1 are not post-quantum.** A PQ-capable adversary breaks both. No PQ layer in v0.

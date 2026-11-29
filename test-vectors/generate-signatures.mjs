@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Signature vector generator for OC Vote (v19-v24, v26-v29).
+ * Signature vector generator for OC Vote (v19-v24, v26-v30).
  *
  *   node test-vectors/generate-signatures.mjs
  *
@@ -17,7 +17,9 @@
  * fails anchors nothing. v27: two copies the voter signed apart (P2TR, so the
  * signatures differ), and the lower anchor of the two counts. v28: one
  * signature in four other base64 texts, one anchor_digest for all four. v29: a
- * BIP-137 signature and a malleated form of it, each with its own digest.
+ * BIP-137 signature and a malleated form of it, each with its own digest. v30:
+ * a BIP-137 signature published with the smp prefix, which fails, and bare,
+ * which verifies, with one digest for both.
  *
  * The private keys below are published and never to be used for funds.
  * Anyone can spend what is sent to their addresses. They are the keys
@@ -345,7 +347,8 @@ function anchoredVector({ description, type, format = 'bip322-simple', pair, bal
 }
 
 // v27: the voter signs the same ballot twice (P2TR: each signature takes fresh randomness). The first
-// copy's stamp is late, the second's in time; the lower anchor over a verified copy counts.
+// copy's stamp is in time, the second's late; the lower anchor over a verified copy counts. A tally
+// that lets the last copy's anchor replace an earlier one drops the ballot.
 {
     const pair = signedPair('p2tr', ANCHORED, CAST);
     const wif = keyPair(KEYS.p2tr).toWIF();
@@ -356,11 +359,11 @@ function anchoredVector({ description, type, format = 'bip322-simple', pair, bal
         file: 'v27-anchor-over-another-copy.json',
         body: anchoredVector({
             description:
-                'anchored poll (SPEC §4.6): two copies of one ballot, each signed by the voter, differ only in sig.value. The first copy is stamped four blocks after H_close + G, the second in time. Each copy is anchored by its own anchor_digest, the ballot takes the lower anchor, and it counts in the final tally',
+                "anchored poll (SPEC §4.6): two copies of one ballot, each signed by the voter, differ only in sig.value. The first copy is stamped in time, the second four blocks after H_close + G. Each copy is anchored by its own anchor_digest, the ballot takes the lower anchor, and it counts in the final tally. A tallier that lets the last copy's anchor replace an earlier one drops the ballot",
             type: 'p2tr',
             pair,
             ballots: [pair.ballot, again],
-            anchors: { [anchorDigest(pair.ballot)]: 925040, [anchorDigest(again)]: 924990 },
+            anchors: { [anchorDigest(pair.ballot)]: 924990, [anchorDigest(again)]: 925040 },
             outcomes: [{ outcome: 'ACCEPT' }, { outcome: 'ACCEPT' }],
             counted: true,
         }),
@@ -436,6 +439,31 @@ const withSig = (ballot, value) => ({ ...structuredClone(ballot), sig: { ...ball
             ballots: [pair.ballot, other],
             anchors: { [anchorDigest(pair.ballot)]: 925041, [anchorDigest(other)]: 924995 },
             outcomes: [{ outcome: 'ACCEPT' }, { outcome: 'ACCEPT' }],
+            counted: true,
+        }),
+    });
+}
+
+// v30: a legacy BIP-137 signature published twice: first with the smp prefix, which sends the
+// verifier to the BIP-322 simple path, where it fails, then bare, where it verifies. Both decode to
+// the same bytes, so both have one anchor_digest, and its stamp, in time, counts the ballot. A tallier
+// that groups copies by their bytes before verifying them, and keeps the first, drops the ballot.
+{
+    const pair = signedPair('p2pkh', { ...ANCHORED, question: 'Do we ship the prefixed ballot?' }, CAST);
+    const prefixed = withSig(pair.ballot, `smp${pair.ballot.sig.value}`);
+    const digest = anchorDigest(pair.ballot);
+    if (anchorDigest(prefixed) !== digest) throw new Error('v30: the prefixed copy has its own digest');
+    out.push({
+        file: 'v30-anchor-over-prefixed-copy.json',
+        body: anchoredVector({
+            description:
+                'anchored poll (SPEC §4.6, §7.4): a P2PKH ballot signed in the legacy BIP-137 form, published twice: first with the smp prefix in front of its signature, then bare. The prefix makes the verifier read the bytes as a BIP-322 simple signature, so that copy fails (E_BAD_SIG), and the bare copy verifies. Both decode to the same bytes and have one anchor_digest; its stamp is in time and the ballot counts. A tallier that groups copies by their signature bytes before verifying them, and keeps the first, drops the ballot',
+            type: 'p2pkh',
+            format: 'bip137',
+            pair,
+            ballots: [prefixed, pair.ballot],
+            anchors: { [digest]: 924990 },
+            outcomes: [{ outcome: 'REJECT', error_code: 'E_BAD_SIG' }, { outcome: 'ACCEPT' }],
             counted: true,
         }),
     });

@@ -18,22 +18,25 @@ No canonicalization, id or signature change. `poll_id`, `ballot_id` and `reveal_
   a `ballot_id` anchors nothing. The section says why one digest over the
   signed bytes is enough for a record with one signature, while a record with
   several needs a digest over its id and each signature apart.
-- **§4.6, copies.** Copies of one ballot can differ in `sig.value`. Copies
+- **§4.6, copies.** Copies of one ballot can differ in `sig.value`. A tallier
+  verifies each copy on its own before grouping them, since an `smp` prefix
+  makes a BIP-137 signature fail where its bare text verifies. Verified copies
   whose signature decodes to the same bytes share one `anchor_digest`; copies
   whose bytes differ each have their own, found with `#t`
   `sha256:<anchor_digest>`. `anchor_height` is the lowest verified anchor over
   the copies whose signature the tallier verified; a digest is never computed
   for a copy whose signature fails. A malleated signature can only be stamped
   after the signature it comes from, so it never anchors a ballot earlier. A
-  client SHOULD publish `sig.value` in standard padded base64, and an anchorer
-  stamps `anchor_digest`.
+  client SHOULD publish `sig.value` in standard padded base64 with no prefix,
+  and an anchorer stamps the `anchor_digest` of a copy it verified.
 - **§6.5.** In an anchored poll a tallier keeps one verified copy per distinct
   signature bytes.
 - **§7.4 (new).** Computing `anchor_digest`. A tallier decodes `sig.value` as
-  the reference verifier does (an `smp` prefix dropped, whitespace ignored,
-  either RFC 4648 alphabet, padding optional, unused bits ignored) and hashes
-  it re-encoded as standard padded base64, so every text of one signature has
-  one digest.
+  the reference verifier does (an `smp` prefix dropped when it leads the raw
+  value, whitespace ignored, either RFC 4648 alphabet, any run of `=` at the
+  end, unused bits ignored) and hashes it re-encoded as standard padded base64,
+  so every text of one signature has one digest. `canonicalSignature` in
+  `@orangecheck/bip322` 1.3.0 gives that text.
 - **§8.** The tally takes `anchor_of`, a digest's lowest verified anchor, and
   computes each ballot's anchor height from its copies that pass step 1.
 - **§10.8, §15, SECURITY.** The same rule. SECURITY Scenario 1 says what a key
@@ -46,9 +49,11 @@ No canonicalization, id or signature change. `poll_id`, `ballot_id` and `reveal_
   unchanged. New: v25 (a stamp over a `ballot_id` anchors nothing), v26 (a
   stamp over a copy whose signature fails anchors nothing), v27 (two copies the
   voter signed apart: the lower anchor counts), v28 (one signature in four
-  base64 texts: one digest) and v29 (a BIP-137 signature and a malleated form:
-  two digests, the lower anchor counts). v26–v29 carry real signatures, and
-  their `signature_check` lists each copy in `ballots`.
+  base64 texts: one digest), v29 (a BIP-137 signature and a malleated form:
+  two digests, the lower anchor counts) and v30 (a BIP-137 signature published
+  with `smp` in front, which fails, and bare, which verifies: one digest, and
+  the ballot counts). v26–v30 carry real signatures, and their
+  `signature_check` lists each copy in `ballots`.
   `scripts/validate-vectors.mjs` checks every `anchor_digest`.
 - **Clients.** A voter's client and an anchorer stamp a ballot once it is
   signed, over its signed bytes. Stamps made under 0.2.0 anchor nothing under

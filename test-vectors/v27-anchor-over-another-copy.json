@@ -1,5 +1,5 @@
 {
-  "description": "anchored poll (SPEC §4.6): two copies of one ballot, each signed by the voter, differ only in sig.value. The first copy is stamped four blocks after H_close + G, the second in time. Each copy is anchored by its own anchor_digest, the ballot takes the lower anchor, and it counts in the final tally",
+  "description": "anchored poll (SPEC §4.6): two copies of one ballot, each signed by the voter, differ only in sig.value. The first copy is stamped in time, the second four blocks after H_close + G. Each copy is anchored by its own anchor_digest, the ballot takes the lower anchor, and it counts in the final tally. A tallier that lets the last copy's anchor replace an earlier one drops the ballot",
   "inputs": {
     "poll": {
       "v": 0,
@@ -30,7 +30,7 @@
       "sig": {
         "alg": "bip322",
         "pubkey": "bc1p5e6v9v2j5wp3y6c79gaqdqltq7jdv45fswnnm7exmmp2020mqepsmcx06p",
-        "value": "AUEdCIFnQPZvKgRBH7HeHNP0eRHDK6EdUPA7R/cTYrKgMijHIFIE4DVGwcHOvbW3yephTRFM/4kmq5DUMUKdjq0AAQ=="
+        "value": "AUHaZkaOiIsa6DF8Keb2dqkOtaGWax4YGzXNzEIeQ7eYrsicuG5ln2dz1hMwkkar/uELhoD+nSOLt4PSkeDA3V43AQ=="
       }
     },
     "ballots": [
@@ -46,7 +46,7 @@
         "sig": {
           "alg": "bip322",
           "pubkey": "bc1p5e6v9v2j5wp3y6c79gaqdqltq7jdv45fswnnm7exmmp2020mqepsmcx06p",
-          "value": "AUG7QbWc1G5jzJNeH1JDwGqpokyiDIN4MWINZBFGFAnjjntXJFJZlC+kqNdO+8moGf7fXMiriyPWvcVeU4L2d4QwAQ=="
+          "value": "AUG9s+yZigaWfNZBU6B1ChkghzpOhDvmlxrabT8HcxumPiEoToxfg3No3M0gz0X9Dyns9zH6Bf/DggqsBoGfYCqxAQ=="
         }
       },
       {
@@ -61,7 +61,7 @@
         "sig": {
           "alg": "bip322",
           "pubkey": "bc1p5e6v9v2j5wp3y6c79gaqdqltq7jdv45fswnnm7exmmp2020mqepsmcx06p",
-          "value": "AUFZ3WIXoySAnbiH8YGi+RMwrEEhm/ItLb6ipBCEdqQMQfiUUW8Uvs0WUU2SDPN/LYnvvjGv/wW4dshDVb+QDDxEAQ=="
+          "value": "AUFq5eUTlD678G4Wjtvc0NFCPnnzXn6wWbbPsZt35bkId6TFFyqX6GuLWZIsGCR2DOMJ3rqrMKygjv8otHvGsaaxAQ=="
         }
       }
     ],
@@ -70,8 +70,8 @@
       "tip_height": 925042
     },
     "anchors": {
-      "9cd47d2b079684b1f4db632a5c59720317444abd7fe983d7d25c2ec4127d8804": 925040,
-      "22373b613b28c02827d4512851e6d5321e97540e3eef52f6e8083de41171a612": 924990
+      "d3b639b9f5ce968de04cf703dc7bf94dc8081a88d6c5df2444a0f432a9d8e93c": 924990,
+      "2048f271005ae4fb988b7c5fa223d97b0f297042a2743727e7f78c57ee2e7d22": 925040
     }
   },
   "expected": {
@@ -86,8 +86,8 @@
       "{\"attestation_id\":null,\"created_at\":\"2026-11-20T09:15:00Z\",\"kind\":\"oc-vote/ballot\",\"option\":\"yes\",\"poll_id\":\"5c2fbf5a0c54a2f4ff851e981bc064c6aabc9bdf2c7981baa1c2d2b49b003163\",\"secret\":null,\"sig\":{\"alg\":\"bip322\",\"pubkey\":\"bc1p5e6v9v2j5wp3y6c79gaqdqltq7jdv45fswnnm7exmmp2020mqepsmcx06p\",\"value\":\"\"},\"v\":0,\"voter\":\"bc1p5e6v9v2j5wp3y6c79gaqdqltq7jdv45fswnnm7exmmp2020mqepsmcx06p\"}\n"
     ],
     "anchor_digests": [
-      "9cd47d2b079684b1f4db632a5c59720317444abd7fe983d7d25c2ec4127d8804",
-      "22373b613b28c02827d4512851e6d5321e97540e3eef52f6e8083de41171a612"
+      "d3b639b9f5ce968de04cf703dc7bf94dc8081a88d6c5df2444a0f432a9d8e93c",
+      "2048f271005ae4fb988b7c5fa223d97b0f297042a2743727e7f78c57ee2e7d22"
     ],
     "tally_with_utxos": {
       "utxo_snapshot": {

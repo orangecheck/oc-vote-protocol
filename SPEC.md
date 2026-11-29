@@ -245,9 +245,14 @@ is a `ballot_id` has an empty `sig.value`, and no such ballot verifies. A stamp
 over a `ballot_id` gives no anchor.
 
 **Copies.** Copies of one ballot share its `ballot_id` and can differ in
-`sig.value`. Copies whose `sig.value` decodes to the same signature bytes
-(§7.4) are one copy, with one `anchor_digest`: another base64 text of a
-signature gives no new digest and no new lookup. Copies whose signature bytes
+`sig.value`. A tallier verifies each copy on its own (§6.5, §8 step 1) before
+it groups them, since the same signature bytes can verify in one text and fail
+in another: an `smp` prefix makes the verifier read them as a BIP-322 simple
+signature, so a BIP-137 signature with `smp` in front fails while the bare
+text verifies, and anyone can publish the prefixed copy (test vector v30).
+Verified copies whose `sig.value` decodes to the same signature bytes (§7.4)
+are one copy, with one `anchor_digest`: another base64 text of a signature
+gives no new digest and no new lookup. Verified copies whose signature bytes
 differ each have their own `anchor_digest`. A voter can sign the same id twice,
 and a legacy BIP-137 signature has other forms that verify (`SECURITY.md` lists
 them). A malleated signature can only be made from a signature already seen,
@@ -311,9 +316,9 @@ usually mined about an hour after `deadline`. A ballot dated at or before
 **Who anchors.**
 
 - A client SHOULD publish `sig.value` in standard padded base64 with no
-  whitespace (RFC 4648 §4). An anchorer stamps `anchor_digest` (§7.4), never
-  the bytes of a copy as it was published: a stamp over other bytes anchors
-  nothing.
+  whitespace and no prefix (RFC 4648 §4). An anchorer stamps the
+  `anchor_digest` (§7.4) of a copy whose signature it verified, never the bytes
+  of a copy as it was published: a stamp over other bytes anchors nothing.
 - A voter's client SHOULD stamp each ballot it publishes, once signed, submit
   the stamp id to at least two calendars (OC Stamp §6.1), publish the stamp, and republish it
   once upgraded (OC Stamp §7.2). As the deadline nears it SHOULD tell its voter
@@ -558,13 +563,17 @@ canonical_sig(b) := base64(sig_bytes(b))     // RFC 4648 §4: standard alphabet,
 anchor_digest(b) := hex(SHA256(canonical_bytes(b with sig.value := canonical_sig(b))))
 ```
 
-A verifier decodes `sig.value` after dropping BIP-322's `smp` prefix, if any.
-It ignores whitespace (each character ECMAScript's `\s` matches), reads either
-RFC 4648 alphabet (§4 or §5, mixed included), with or without padding, and
-ignores the unused bits of the last character. A tallier MUST decode
-`sig.value` this way, and a copy that does not decode does not verify. The
-reference verifier, `@orangecheck/bip322`, decodes this way, and its
-`canonicalSignature` gives `canonical_sig`. Every base64 text of one signature
+A verifier decodes `sig.value` as follows. It takes `smp` as BIP-322's prefix
+only when they are the value's first three characters, in lower case, before
+any whitespace is dropped, and drops them; after a leading space, `smp` is
+part of the base64 text. It ignores whitespace (each character ECMAScript's
+`\s` matches) and reads either RFC 4648 alphabet (§4 or §5, mixed included).
+Once whitespace is dropped, a run of `=` at the end is padding, of any length
+or missing, and `=` anywhere else does not decode. It ignores the unused bits
+of the last character. A tallier MUST decode `sig.value` this way,
+and a copy that does not decode does not verify. The reference verifier,
+`@orangecheck/bip322`, decodes this way, and its `canonicalSignature`, in
+1.3.0 and later, gives `canonical_sig`. Every base64 text of one signature
 therefore has one `anchor_digest`, and the digest of a copy whose `sig.value`
 is already canonical text is the SHA-256 of its canonical bytes as they stand.
 
