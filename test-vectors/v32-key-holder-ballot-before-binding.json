@@ -1,0 +1,178 @@
+{
+  "description": "anchored poll (SPEC §4.6, §10 item 10): each ballot judged under KEY-HOLDER.md §8 with its anchor height as anchoredAt. bob's ballot is anchored at 977002, below ks02's custodial binding's own anchor (977003): plain Bitcoin (before_binding), counted.",
+  "inputs": {
+    "poll": {
+      "v": 0,
+      "kind": "oc-vote/poll",
+      "creator": "bc1qalice",
+      "question": "Which anchor dates a ballot for its key holder?",
+      "options": [
+        {
+          "id": "yes",
+          "label": "Yes"
+        },
+        {
+          "id": "no",
+          "label": "No"
+        }
+      ],
+      "deadline": "2026-12-01T00:00:00Z",
+      "snapshot_block": 977000,
+      "weight_mode": "sats",
+      "weight_params": null,
+      "min_sats": 0,
+      "min_days": 0,
+      "mode": "public",
+      "reveal_pk": null,
+      "tiebreak": "latest",
+      "notes": null,
+      "created_at": "2026-11-20T12:00:00Z",
+      "sig": {
+        "alg": "bip322",
+        "pubkey": "bc1qalice",
+        "value": "YmMxcWFsaWNlLXNpZ25hdHVyZS1mYWtlLWZvci10ZXN0LXZlY3Rvcg=="
+      }
+    },
+    "ballots": [
+      {
+        "v": 0,
+        "kind": "oc-vote/ballot",
+        "poll_id": "a0df28ddd41fe69d2354e5c617d2790c57b178884774f2fd58c03c0136df1a86",
+        "voter": "bc1qbob",
+        "option": "yes",
+        "attestation_id": null,
+        "secret": null,
+        "created_at": "2026-11-25T09:00:00Z",
+        "sig": {
+          "alg": "bip322",
+          "pubkey": "bc1qbob",
+          "value": "YmMxcWJvYi1zaWduYXR1cmUtZmFrZS1mb3ItdGVzdC12ZWN0b3I="
+        }
+      },
+      {
+        "v": 0,
+        "kind": "oc-vote/ballot",
+        "poll_id": "a0df28ddd41fe69d2354e5c617d2790c57b178884774f2fd58c03c0136df1a86",
+        "voter": "bc1qcarol",
+        "option": "no",
+        "attestation_id": null,
+        "secret": null,
+        "created_at": "2026-11-26T09:00:00Z",
+        "sig": {
+          "alg": "bip322",
+          "pubkey": "bc1qcarol",
+          "value": "YmMxcWNhcm9sLXNpZ25hdHVyZS1mYWtlLWZvci10ZXN0LXZlY3Rvcg=="
+        }
+      }
+    ],
+    "chain": {
+      "close_height": 977150,
+      "tip_height": 977200
+    },
+    "anchors": {
+      "74476ccaa38da2bb13590933cd5bd103768ec11635b7eb1fedacb1dd13bf0c4d": 977002,
+      "035751315e741eca5a59c1c18d779418b0efe827dbfea06d3c62c049f345dcb7": 977120
+    }
+  },
+  "expected": {
+    "poll_id": "a0df28ddd41fe69d2354e5c617d2790c57b178884774f2fd58c03c0136df1a86",
+    "poll_canonical": "{\"created_at\":\"2026-11-20T12:00:00Z\",\"creator\":\"bc1qalice\",\"deadline\":\"2026-12-01T00:00:00Z\",\"kind\":\"oc-vote/poll\",\"min_days\":0,\"min_sats\":0,\"mode\":\"public\",\"notes\":null,\"options\":[{\"id\":\"yes\",\"label\":\"Yes\"},{\"id\":\"no\",\"label\":\"No\"}],\"question\":\"Which anchor dates a ballot for its key holder?\",\"reveal_pk\":null,\"sig\":{\"alg\":\"bip322\",\"pubkey\":\"bc1qalice\",\"value\":\"\"},\"snapshot_block\":977000,\"tiebreak\":\"latest\",\"v\":0,\"weight_mode\":\"sats\",\"weight_params\":null}\n",
+    "ballot_ids": [
+      "558c444883d845623e620bffff2f89c130316ebae3876ef358c61da00513ce4f",
+      "0c0e99d3531e367a9b85c8daaf6c27118adaa75fe9dd8adf5087ccbecab617ea"
+    ],
+    "ballot_canonicals": [
+      "{\"attestation_id\":null,\"created_at\":\"2026-11-25T09:00:00Z\",\"kind\":\"oc-vote/ballot\",\"option\":\"yes\",\"poll_id\":\"a0df28ddd41fe69d2354e5c617d2790c57b178884774f2fd58c03c0136df1a86\",\"secret\":null,\"sig\":{\"alg\":\"bip322\",\"pubkey\":\"bc1qbob\",\"value\":\"\"},\"v\":0,\"voter\":\"bc1qbob\"}\n",
+      "{\"attestation_id\":null,\"created_at\":\"2026-11-26T09:00:00Z\",\"kind\":\"oc-vote/ballot\",\"option\":\"no\",\"poll_id\":\"a0df28ddd41fe69d2354e5c617d2790c57b178884774f2fd58c03c0136df1a86\",\"secret\":null,\"sig\":{\"alg\":\"bip322\",\"pubkey\":\"bc1qcarol\",\"value\":\"\"},\"v\":0,\"voter\":\"bc1qcarol\"}\n"
+    ],
+    "anchor_digests": [
+      "74476ccaa38da2bb13590933cd5bd103768ec11635b7eb1fedacb1dd13bf0c4d",
+      "035751315e741eca5a59c1c18d779418b0efe827dbfea06d3c62c049f345dcb7"
+    ],
+    "tally_with_utxos": {
+      "utxo_snapshot": {
+        "bc1qbob": [
+          {
+            "value": 100000,
+            "confirmed_height": 890000
+          }
+        ],
+        "bc1qcarol": [
+          {
+            "value": 300000,
+            "confirmed_height": 890000
+          }
+        ]
+      },
+      "expected_result": {
+        "basis": "anchored",
+        "close_height": 977150,
+        "state": "tallied",
+        "snapshot_block": 977000,
+        "turnout": {
+          "voters": 2,
+          "weight": 400000
+        },
+        "tallies": {
+          "yes": 100000,
+          "no": 300000
+        },
+        "counted": [
+          "0c0e99d3531e367a9b85c8daaf6c27118adaa75fe9dd8adf5087ccbecab617ea",
+          "558c444883d845623e620bffff2f89c130316ebae3876ef358c61da00513ce4f"
+        ]
+      }
+    }
+  },
+  "key_holder_check": {
+    "creator": {
+      "keys_vector": "ks06",
+      "evidence": {},
+      "verdict": {
+        "accept": true,
+        "reason": "unbound"
+      }
+    },
+    "ballots": [
+      {
+        "keys_vector": "ks02",
+        "evidence": {
+          "anchoredAt": 977002
+        },
+        "verdict": {
+          "accept": true,
+          "reason": "before_binding"
+        }
+      },
+      {
+        "keys_vector": "ks06",
+        "evidence": {
+          "anchoredAt": 977120
+        },
+        "verdict": {
+          "accept": true,
+          "reason": "unbound"
+        }
+      }
+    ],
+    "expected_result": {
+      "basis": "anchored",
+      "close_height": 977150,
+      "state": "tallied",
+      "snapshot_block": 977000,
+      "turnout": {
+        "voters": 2,
+        "weight": 400000
+      },
+      "tallies": {
+        "yes": 100000,
+        "no": 300000
+      },
+      "counted": [
+        "0c0e99d3531e367a9b85c8daaf6c27118adaa75fe9dd8adf5087ccbecab617ea",
+        "558c444883d845623e620bffff2f89c130316ebae3876ef358c61da00513ce4f"
+      ]
+    },
+    "note": "carol's address has no key-holder record. The poll's creator has none either. tally_with_utxos is what a tallier that does not check key holders gives. Judging needs each signer's key-holder records, so the vector supplies the verdict OC Attest KEY-HOLDER.md §8 gives for each signature, as other family vectors supply a wallet link's verdict. keys_vector (with keys_case where that vector holds several inputs) names the vector in oc-packages keys/test-vectors/keys-v1.json whose records give it, so a checker can recompute it. Addresses and heights are labels: the verdict, not the label, decides."
+  }
+}

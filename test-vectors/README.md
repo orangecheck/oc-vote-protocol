@@ -35,6 +35,13 @@ Each `.json` file is an independent vector:
     "poll":   { "signed_message": "<poll_id>",   "expected": { "outcome": "ACCEPT" } | { "outcome": "REJECT", "error_code": "E_BAD_SIG" } },
     "ballot": { "signed_message": "<ballot_id>", "expected": { "outcome": "ACCEPT" } | { "outcome": "REJECT", "error_code": "E_BAD_SIG" } },
     "ballots": [ { "signed_message": "<ballot_id>", "expected": ... }, ... ]   // v26–v30, in place of "ballot": one per input copy
+  },
+  "key_holder_check": {                                  // v31–v40 only
+    "creator": { "keys_vector": "ks06", "evidence": {}, "verdict": { "accept": true, "reason": "unbound" } },
+    "ballots": [ { "keys_vector": "ks07", "keys_case": 0, "evidence": {}, "verdict": { "accept": false, "reason": "unread" } }, ... ],   // one per input ballot
+    "expected_result": { ... },                          // the tally under these verdicts
+    "expected_error":  "E_KEY_HOLDER_REFUSED",           // v33, in place of expected_result
+    "note": "..."
   }
 }
 ```
@@ -46,9 +53,10 @@ Given the `inputs`, a compliant implementation MUST:
 1. Canonicalize each object (poll, ballot, reveal) per [`SPEC §7`](../SPEC.md#7-canonicalization). The bytes MUST equal the `*_canonical` strings.
 2. Compute each `*_id` as `SHA256(canonical_bytes_with_sig.value_emptied)` per §7.1 / §7.2 / §6.3.
 3. Run the tally function per [`SPEC §8`](../SPEC.md#8-tally-algorithm) against the provided `utxo_snapshot`. The output MUST equal `tally_with_utxos.expected_result` after canonical serialization. Where the vector gives `expected_error` instead (v24), the tally MUST refuse the poll with that code and give no result.
-4. In anchored-poll vectors (v08–v11, v13–v15, v25–v30), `inputs.chain` gives the chain tip and `H_close` (`close_height`, `null` while it is `none`) and `inputs.anchors` maps a stamped digest to the lowest anchor height a tallier would have verified among the stamps whose `content.hash` is `"sha256:"` and that digest: the tally's `anchor_of` (SPEC §4.6, §8). `expected.anchor_digests` lists each input ballot's `anchor_digest` (§7.4), the SHA-256 of its canonical bytes with `sig.value` decoded and re-encoded as standard padded base64: every text of one signature has one digest (v28), and a malleated signature has its own (v29). A ballot's anchor height is the lowest `anchor_of` over its copies that pass §8 step 1; a key that is a `ballot_id` (v25) or the digest of a copy whose signature fails (v26) anchors nothing. The tally MUST apply SPEC §8 with them, and `expected.reveal_accepted`, where present, is whether the reveal is accepted at that tip. A vector without `inputs.chain` has a snapshot block with at least 6 confirmations.
+4. In anchored-poll vectors (v08–v11, v13–v15, v25–v32), `inputs.chain` gives the chain tip and `H_close` (`close_height`, `null` while it is `none`) and `inputs.anchors` maps a stamped digest to the lowest anchor height a tallier would have verified among the stamps whose `content.hash` is `"sha256:"` and that digest: the tally's `anchor_of` (SPEC §4.6, §8). `expected.anchor_digests` lists each input ballot's `anchor_digest` (§7.4), the SHA-256 of its canonical bytes with `sig.value` decoded and re-encoded as standard padded base64: every text of one signature has one digest (v28), and a malleated signature has its own (v29). A ballot's anchor height is the lowest `anchor_of` over its copies that pass §8 step 1; a key that is a `ballot_id` (v25) or the digest of a copy whose signature fails (v26) anchors nothing. The tally MUST apply SPEC §8 with them, and `expected.reveal_accepted`, where present, is whether the reveal is accepted at that tip. A vector without `inputs.chain` has a snapshot block with at least 6 confirmations.
 5. In secret-mode vectors, additionally verify every `secret.commit` matches `SHA256("oc-vote/v0/commit\npoll_id: …\nvoter: …\noption: …\n")`, and that the reveal's `reveal_sk` is the X25519 secret key for the poll's `reveal_pk` (SPEC §10.3).
 6. For a vector with `signature_check`, verify the poll's and the ballot's `sig.value` with the real BIP-322 verifier over its `signed_message`, the hex id (SPEC §3.3, §4.1, §10 item 1), and, where it gives `ballots`, each input copy's in order: `ACCEPT` means the signature verifies, `REJECT` means verification fails with `error_code`. Run the tally with that verifier, not a stub: a refused ballot is dropped, as `expected_result` shows, and a refused poll is refused whole (SPEC §10.1), as `expected_error` shows.
+7. For a vector with `key_holder_check` (v31–v40), a tallier that checks key holders (SPEC §10 items 10–11) takes each signature's verdict from the block, `creator` for the poll and `ballots[i]` for `inputs.ballots[i]`, and its tally MUST equal `key_holder_check.expected_result` (or be refused with its `expected_error`). An anchored ballot's evidence is its anchor height from `inputs.anchors`. Judging needs the signer's key-holder records, so the vector supplies each verdict; `keys_vector` (with `keys_case`) names the vector in oc-packages `keys/test-vectors/keys-v1.json` whose records give it. `tally_with_utxos` stays what a tallier that does not check key holders gives.
 
 If any of these diverge, the implementation is non-conformant. Typical bugs:
 
@@ -66,7 +74,7 @@ If any of these diverge, the implementation is non-conformant. Typical bugs:
 ## Signatures
 
 - In v01–v18, `sig.value` is a placeholder for bookkeeping, not a signature. Those vectors test canonical bytes, ids and the tally; the canonicalization and id computation are independent of signature validity, and a tallier that runs them needs `verify_bip322` stubbed.
-- v19–v24 and v26–v30 carry real signatures from disclosed burn keys (see "Signature vectors" below), and their tally runs with the real verifier. v25 uses placeholders like v01–v18. Two wallets signing the same id need not produce the same bytes: an ECDSA wallet may not use RFC 6979 nonces, and a BIP-340 (P2TR) signature takes fresh auxiliary randomness. The assertion is that a signature **verifies**, never that it equals a stored one.
+- v19–v24 and v26–v30 carry real signatures from disclosed burn keys (see "Signature vectors" below), and their tally runs with the real verifier. v25 and v31–v40 use placeholders like v01–v18. Two wallets signing the same id need not produce the same bytes: an ECDSA wallet may not use RFC 6979 nonces, and a BIP-340 (P2TR) signature takes fresh auxiliary randomness. The assertion is that a signature **verifies**, never that it equals a stored one.
 
 ## Current vectors
 
@@ -102,6 +110,16 @@ If any of these diverge, the implementation is non-conformant. Typical bugs:
 | [`v28-anchor-over-re-encoded-copies.json`](./v28-anchor-over-re-encoded-copies.json) | Anchored poll, real signature (key #1) in four base64 texts: `smp`-prefixed, URL-safe and unpadded, wrapped in whitespace, and with its unused trailing bits set. All four verify and decode to the same bytes, so they share one `anchor_digest`; its stamp is in time and the ballot counts (SPEC §7.4) |
 | [`v29-anchor-over-malleated-copy.json`](./v29-anchor-over-malleated-copy.json) | Anchored poll, real legacy BIP-137 signature (key #3) and a malleated form of it: another header byte for the same recovery id, S replaced by n − S and the recovery parity flipped. Both verify and have their own `anchor_digest`s. The signature as signed is stamped late, the malleated form in time, and the ballot counts (SECURITY.md) |
 | [`v30-anchor-over-prefixed-copy.json`](./v30-anchor-over-prefixed-copy.json) | Anchored poll, real legacy BIP-137 signature (key #3) published twice: with `smp` in front, which makes the verifier read it as a BIP-322 simple signature, so that copy fails (`E_BAD_SIG`), then bare, which verifies. Both decode to the same bytes and share one `anchor_digest`; its stamp is in time and the ballot counts. A tallier that groups copies by their bytes before verifying them, and keeps the first, drops the ballot (SPEC §4.6) |
+| [`v31-key-holder-ballot-at-takeover.json`](./v31-key-holder-ballot-at-takeover.json) | Anchored poll: each ballot judged with its anchor height (SPEC §10 item 10). Bob's is anchored at the takeover's since block: dropped, and the tally counts carol's alone. |
+| [`v32-key-holder-ballot-before-binding.json`](./v32-key-holder-ballot-before-binding.json) | The same poll, bob's ballot anchored below the custodial binding's own anchor: plain Bitcoin, counted. |
+| [`v33-key-holder-poll-refused.json`](./v33-key-holder-poll-refused.json) | Clock-dated poll whose creator's key orangecheck holds: rejected (`E_KEY_HOLDER_REFUSED`). |
+| [`v34-key-holder-poll-unread.json`](./v34-key-holder-poll-unread.json) | The same, the creator's key holder unread: `unread`, `poll: key_holder_unread`, no count. |
+| [`v35-key-holder-pending-counterexample.json`](./v35-key-holder-pending-counterexample.json) | Read yes 10000 / no 9000, pending yes 5000 / no 2000: both extremes give yes, the no ballot alone gives no, so `unread` (§10 item 11). |
+| [`v36-key-holder-pending-holds.json`](./v36-key-holder-pending-holds.json) | Read yes 12000 / no 9000, the same pending: yes holds for every subset, so the tally keeps its state with the pending voters under `unread` beside the settled figures. |
+| [`v37-key-holder-pending-tie.json`](./v37-key-holder-pending-tie.json) | Read yes 11000 / no 9000, pending no 2000: a possible tie, so `unread`. |
+| [`v38-key-holder-pending-displaces.json`](./v38-key-holder-pending-displaces.json) | A voter's later pending ballot under `latest` could displace its read one with another option, so that voter can give either: `unread`. |
+| [`v39-key-holder-pending-first.json`](./v39-key-holder-pending-first.json) | The same ballots under `first`: the later pending ballot never displaces the read one, so the voter counts as before. |
+| [`v40-key-holder-pending-same-option.json`](./v40-key-holder-pending-same-option.json) | Under `latest`, a voter's later pending ballot gives the same option as its read one: the voter counts by its read ballot. |
 
 ### Signature vectors (v19–v24, v26–v30)
 
@@ -150,6 +168,16 @@ The wallet signs the hex id (SPEC §3.3, §4.1), so `signature_check.poll.signed
 | v28 | `4230c4d1…2c59f` | `24ce62a3…379e1` (four copies) | — |
 | v29 | `74740b32…adeae` | `c941c902…2ace9` (two copies) | — |
 | v30 | `30ee865a…18d94` | `d5ed1238…4ff17` (two copies) | — |
+| v31 | `a0df28dd…f1a86` | `558c4448…3ce4f`, `0c0e99d3…617ea` | — |
+| v32 | `a0df28dd…f1a86` | `558c4448…3ce4f`, `0c0e99d3…617ea` | — |
+| v33 | `4e5d3634…4a8e0` | `19fbbcc4…4c2e0`, `f4e7525e…919b3` | — |
+| v34 | `4e5d3634…4a8e0` | `19fbbcc4…4c2e0`, `f4e7525e…919b3` | — |
+| v35 | `233a9fc0…6a76f` | `722e8caa…fb152`, `be7311f0…d47c9`, `620e8510…12467`, `a931be1e…5b21e` | — |
+| v36 | `233a9fc0…6a76f` | `722e8caa…fb152`, `be7311f0…d47c9`, `620e8510…12467`, `a931be1e…5b21e` | — |
+| v37 | `233a9fc0…6a76f` | `722e8caa…fb152`, `be7311f0…d47c9`, `a931be1e…5b21e` | — |
+| v38 | `c6b9fca8…3dae3` | `5e61f456…739b6`, `ee4ccb41…eb196`, `215af156…c3e03`, `672a319c…5163b` | — |
+| v39 | `3ac565a9…905cd` | `6776a2fa…895b2`, `36713748…171e1`, `97c4d885…bce40`, `b978733a…94a95` | — |
+| v40 | `c6b9fca8…3dae3` | `5e61f456…739b6`, `ee4ccb41…eb196`, `215af156…c3e03`, `287e605d…965e8` | — |
 
 (Ids in this table are truncated; the vector files have full 64-char hex.)
 

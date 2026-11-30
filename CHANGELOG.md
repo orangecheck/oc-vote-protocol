@@ -4,6 +4,32 @@ All notable changes to the OC Vote protocol and reference SDK.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added — 2026-11-30
+
+- **§8 steps 1, 1a, 2a and 5a, §10 items 10 and 11, the key holder
+  (optional).** A tallier MAY judge the poll's signature for `creator` and
+  each ballot's for `voter` under OC Attest `KEY-HOLDER.md` 1.0-draft-14 §8, a
+  proposal, reading each address's key-holder records to §6.5's read floor. A poll
+  carries no anchor and is judged with no evidence, and the reveal with it. A
+  ballot in an anchored poll is judged with its `anchor_height`, so one
+  anchored while orangecheck held the key is dropped and one anchored before
+  the custodial binding is plain Bitcoin. A refused poll is rejected with the
+  new `E_KEY_HOLDER_REFUSED`, and a refused ballot is dropped. A creator whose
+  key holder could not be read leaves the tally `unread` with `poll:
+  key_holder_unread`. A ballot whose voter's key holder could not be read is
+  pending: the tally names a result only if it holds for every subset of the
+  pending ballots, taken per voter since one ballot per voter stands, and is
+  otherwise `unread` with the new reason `key_holder_unread`. A result that
+  holds lists the pending voters under `unread` beside settled figures that
+  are not final counts. A tallier that skips the step MUST NOT report key
+  holders as checked, and the step becomes a MUST at 1.0.0. A tally with no
+  pending ballot that could change a voter's option, and every tally by a
+  tallier that skips the step, is as before. §6.4, §9, §15 and SECURITY.md say
+  the same. Vectors v31–v40 carry a `key_holder_check` block; their
+  `tally_with_utxos` is what a tallier that skips the step gives.
+
 ## [0.3.0] — 2026-11-29
 
 Before 1.0, a minor version can change the wire. This one changes which stamps anchor a ballot.

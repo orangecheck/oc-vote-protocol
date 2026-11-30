@@ -1,0 +1,224 @@
+{
+  "description": "clock-dated poll (SPEC §8 step 5a, §10 item 11): read yes 10000 and no 9000, pending yes 5000 and no 2000. Counting all or none of the pending ballots gives yes, but counting only the no ballot gives no (11000 to 10000), so no result holds: unread.",
+  "inputs": {
+    "poll": {
+      "v": 0,
+      "kind": "oc-vote/poll",
+      "creator": "bc1qalice",
+      "question": "Does the result hold over the pending ballots?",
+      "options": [
+        {
+          "id": "yes",
+          "label": "Yes"
+        },
+        {
+          "id": "no",
+          "label": "No"
+        }
+      ],
+      "deadline": "2026-11-14T23:59:59Z",
+      "snapshot_block": 900000,
+      "weight_mode": "sats",
+      "weight_params": null,
+      "min_sats": 0,
+      "min_days": 0,
+      "mode": "public",
+      "reveal_pk": null,
+      "tiebreak": "latest",
+      "notes": null,
+      "created_at": "2026-11-01T00:00:00Z",
+      "sig": {
+        "alg": "bip322",
+        "pubkey": "bc1qalice",
+        "value": "YmMxcWFsaWNlLXNpZ25hdHVyZS1mYWtlLWZvci10ZXN0LXZlY3Rvcg=="
+      }
+    },
+    "ballots": [
+      {
+        "v": 0,
+        "kind": "oc-vote/ballot",
+        "poll_id": "233a9fc0c354db0764ad654d535a4a5009cb6fc3273633b3c24561b6e8d6a76f",
+        "voter": "bc1qann",
+        "option": "yes",
+        "attestation_id": null,
+        "secret": null,
+        "created_at": "2026-11-10T09:00:00Z",
+        "sig": {
+          "alg": "bip322",
+          "pubkey": "bc1qann",
+          "value": "YmMxcWFubi1zaWduYXR1cmUtZmFrZS1mb3ItdGVzdC12ZWN0b3I="
+        }
+      },
+      {
+        "v": 0,
+        "kind": "oc-vote/ballot",
+        "poll_id": "233a9fc0c354db0764ad654d535a4a5009cb6fc3273633b3c24561b6e8d6a76f",
+        "voter": "bc1qben",
+        "option": "no",
+        "attestation_id": null,
+        "secret": null,
+        "created_at": "2026-11-10T09:00:00Z",
+        "sig": {
+          "alg": "bip322",
+          "pubkey": "bc1qben",
+          "value": "YmMxcWJlbi1zaWduYXR1cmUtZmFrZS1mb3ItdGVzdC12ZWN0b3I="
+        }
+      },
+      {
+        "v": 0,
+        "kind": "oc-vote/ballot",
+        "poll_id": "233a9fc0c354db0764ad654d535a4a5009cb6fc3273633b3c24561b6e8d6a76f",
+        "voter": "bc1qcat",
+        "option": "yes",
+        "attestation_id": null,
+        "secret": null,
+        "created_at": "2026-11-10T09:00:00Z",
+        "sig": {
+          "alg": "bip322",
+          "pubkey": "bc1qcat",
+          "value": "YmMxcWNhdC1zaWduYXR1cmUtZmFrZS1mb3ItdGVzdC12ZWN0b3I="
+        }
+      },
+      {
+        "v": 0,
+        "kind": "oc-vote/ballot",
+        "poll_id": "233a9fc0c354db0764ad654d535a4a5009cb6fc3273633b3c24561b6e8d6a76f",
+        "voter": "bc1qdan",
+        "option": "no",
+        "attestation_id": null,
+        "secret": null,
+        "created_at": "2026-11-10T09:00:00Z",
+        "sig": {
+          "alg": "bip322",
+          "pubkey": "bc1qdan",
+          "value": "YmMxcWRhbi1zaWduYXR1cmUtZmFrZS1mb3ItdGVzdC12ZWN0b3I="
+        }
+      }
+    ]
+  },
+  "expected": {
+    "poll_id": "233a9fc0c354db0764ad654d535a4a5009cb6fc3273633b3c24561b6e8d6a76f",
+    "poll_canonical": "{\"created_at\":\"2026-11-01T00:00:00Z\",\"creator\":\"bc1qalice\",\"deadline\":\"2026-11-14T23:59:59Z\",\"kind\":\"oc-vote/poll\",\"min_days\":0,\"min_sats\":0,\"mode\":\"public\",\"notes\":null,\"options\":[{\"id\":\"yes\",\"label\":\"Yes\"},{\"id\":\"no\",\"label\":\"No\"}],\"question\":\"Does the result hold over the pending ballots?\",\"reveal_pk\":null,\"sig\":{\"alg\":\"bip322\",\"pubkey\":\"bc1qalice\",\"value\":\"\"},\"snapshot_block\":900000,\"tiebreak\":\"latest\",\"v\":0,\"weight_mode\":\"sats\",\"weight_params\":null}\n",
+    "ballot_ids": [
+      "722e8caae0979b5534ad8ac0ba97052ddc031f6a57755b91f7bcb709b99fb152",
+      "be7311f032e6f044590859a47dbf5158fa23c42273c61f11873c0927617d47c9",
+      "620e85109479f72dd78b47426275070fad4cd10b82788e54ed6e34bd86512467",
+      "a931be1ea22ab00589a527a196bab49a96858beb6e8f746b5d1d1dcbd5a5b21e"
+    ],
+    "ballot_canonicals": [
+      "{\"attestation_id\":null,\"created_at\":\"2026-11-10T09:00:00Z\",\"kind\":\"oc-vote/ballot\",\"option\":\"yes\",\"poll_id\":\"233a9fc0c354db0764ad654d535a4a5009cb6fc3273633b3c24561b6e8d6a76f\",\"secret\":null,\"sig\":{\"alg\":\"bip322\",\"pubkey\":\"bc1qann\",\"value\":\"\"},\"v\":0,\"voter\":\"bc1qann\"}\n",
+      "{\"attestation_id\":null,\"created_at\":\"2026-11-10T09:00:00Z\",\"kind\":\"oc-vote/ballot\",\"option\":\"no\",\"poll_id\":\"233a9fc0c354db0764ad654d535a4a5009cb6fc3273633b3c24561b6e8d6a76f\",\"secret\":null,\"sig\":{\"alg\":\"bip322\",\"pubkey\":\"bc1qben\",\"value\":\"\"},\"v\":0,\"voter\":\"bc1qben\"}\n",
+      "{\"attestation_id\":null,\"created_at\":\"2026-11-10T09:00:00Z\",\"kind\":\"oc-vote/ballot\",\"option\":\"yes\",\"poll_id\":\"233a9fc0c354db0764ad654d535a4a5009cb6fc3273633b3c24561b6e8d6a76f\",\"secret\":null,\"sig\":{\"alg\":\"bip322\",\"pubkey\":\"bc1qcat\",\"value\":\"\"},\"v\":0,\"voter\":\"bc1qcat\"}\n",
+      "{\"attestation_id\":null,\"created_at\":\"2026-11-10T09:00:00Z\",\"kind\":\"oc-vote/ballot\",\"option\":\"no\",\"poll_id\":\"233a9fc0c354db0764ad654d535a4a5009cb6fc3273633b3c24561b6e8d6a76f\",\"secret\":null,\"sig\":{\"alg\":\"bip322\",\"pubkey\":\"bc1qdan\",\"value\":\"\"},\"v\":0,\"voter\":\"bc1qdan\"}\n"
+    ],
+    "tally_with_utxos": {
+      "utxo_snapshot": {
+        "bc1qann": [
+          {
+            "value": 10000,
+            "confirmed_height": 890000
+          }
+        ],
+        "bc1qben": [
+          {
+            "value": 9000,
+            "confirmed_height": 890000
+          }
+        ],
+        "bc1qcat": [
+          {
+            "value": 5000,
+            "confirmed_height": 890000
+          }
+        ],
+        "bc1qdan": [
+          {
+            "value": 2000,
+            "confirmed_height": 890000
+          }
+        ]
+      },
+      "expected_result": {
+        "basis": "voter_clocks",
+        "state": "tallied",
+        "snapshot_block": 900000,
+        "turnout": {
+          "voters": 4,
+          "weight": 26000
+        },
+        "tallies": {
+          "yes": 15000,
+          "no": 11000
+        },
+        "counted": [
+          "620e85109479f72dd78b47426275070fad4cd10b82788e54ed6e34bd86512467",
+          "722e8caae0979b5534ad8ac0ba97052ddc031f6a57755b91f7bcb709b99fb152",
+          "a931be1ea22ab00589a527a196bab49a96858beb6e8f746b5d1d1dcbd5a5b21e",
+          "be7311f032e6f044590859a47dbf5158fa23c42273c61f11873c0927617d47c9"
+        ]
+      }
+    }
+  },
+  "key_holder_check": {
+    "creator": {
+      "keys_vector": "ks06",
+      "evidence": {},
+      "verdict": {
+        "accept": true,
+        "reason": "unbound"
+      }
+    },
+    "ballots": [
+      {
+        "keys_vector": "ks06",
+        "evidence": {},
+        "verdict": {
+          "accept": true,
+          "reason": "unbound"
+        }
+      },
+      {
+        "keys_vector": "ks06",
+        "evidence": {},
+        "verdict": {
+          "accept": true,
+          "reason": "unbound"
+        }
+      },
+      {
+        "keys_vector": "ks07",
+        "keys_case": 0,
+        "evidence": {},
+        "verdict": {
+          "accept": false,
+          "reason": "unread"
+        }
+      },
+      {
+        "keys_vector": "ks07",
+        "keys_case": 0,
+        "evidence": {},
+        "verdict": {
+          "accept": false,
+          "reason": "unread"
+        }
+      }
+    ],
+    "expected_result": {
+      "basis": "voter_clocks",
+      "state": "unread",
+      "snapshot_block": 900000,
+      "unread": [
+        {
+          "voter": "bc1qcat",
+          "reason": "key_holder_unread"
+        },
+        {
+          "voter": "bc1qdan",
+          "reason": "key_holder_unread"
+        }
+      ]
+    },
+    "note": "The pending voters' key-holder records were read short of the floor (keys-v1 ks07 case 0). tally_with_utxos is what a tallier that does not check key holders gives. Judging needs each signer's key-holder records, so the vector supplies the verdict OC Attest KEY-HOLDER.md §8 gives for each signature, as other family vectors supply a wallet link's verdict. keys_vector (with keys_case where that vector holds several inputs) names the vector in oc-packages keys/test-vectors/keys-v1.json whose records give it, so a checker can recompute it. Addresses and heights are labels: the verdict, not the label, decides."
+  }
+}

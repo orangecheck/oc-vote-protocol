@@ -1,0 +1,246 @@
+{
+  "description": "anchored poll (SPEC §8 step 2a, §10 item 11): cat has a read ballot and a later pending one, both judged against one set of key-holder records. under latest, cat's later pending ballot would displace cat's read one, but both give yes, so cat gives yes either way and counts by its read ballot: tallied, with no pending voter.",
+  "inputs": {
+    "poll": {
+      "v": 0,
+      "kind": "oc-vote/poll",
+      "creator": "bc1qalice",
+      "question": "Can a pending ballot displace a read one?",
+      "options": [
+        {
+          "id": "yes",
+          "label": "Yes"
+        },
+        {
+          "id": "no",
+          "label": "No"
+        }
+      ],
+      "deadline": "2026-12-01T00:00:00Z",
+      "snapshot_block": 977000,
+      "weight_mode": "sats",
+      "weight_params": null,
+      "min_sats": 0,
+      "min_days": 0,
+      "mode": "public",
+      "reveal_pk": null,
+      "tiebreak": "latest",
+      "notes": null,
+      "created_at": "2026-11-20T12:00:00Z",
+      "sig": {
+        "alg": "bip322",
+        "pubkey": "bc1qalice",
+        "value": "YmMxcWFsaWNlLXNpZ25hdHVyZS1mYWtlLWZvci10ZXN0LXZlY3Rvcg=="
+      }
+    },
+    "ballots": [
+      {
+        "v": 0,
+        "kind": "oc-vote/ballot",
+        "poll_id": "c6b9fca8e4c9f8534288ecf22b5ec87bd482d9c6a8d02c14bbada30ce0b3dae3",
+        "voter": "bc1qann",
+        "option": "yes",
+        "attestation_id": null,
+        "secret": null,
+        "created_at": "2026-11-25T09:00:00Z",
+        "sig": {
+          "alg": "bip322",
+          "pubkey": "bc1qann",
+          "value": "YmMxcWFubi1zaWduYXR1cmUtZmFrZS1mb3ItdGVzdC12ZWN0b3I="
+        }
+      },
+      {
+        "v": 0,
+        "kind": "oc-vote/ballot",
+        "poll_id": "c6b9fca8e4c9f8534288ecf22b5ec87bd482d9c6a8d02c14bbada30ce0b3dae3",
+        "voter": "bc1qben",
+        "option": "no",
+        "attestation_id": null,
+        "secret": null,
+        "created_at": "2026-11-25T09:00:00Z",
+        "sig": {
+          "alg": "bip322",
+          "pubkey": "bc1qben",
+          "value": "YmMxcWJlbi1zaWduYXR1cmUtZmFrZS1mb3ItdGVzdC12ZWN0b3I="
+        }
+      },
+      {
+        "v": 0,
+        "kind": "oc-vote/ballot",
+        "poll_id": "c6b9fca8e4c9f8534288ecf22b5ec87bd482d9c6a8d02c14bbada30ce0b3dae3",
+        "voter": "bc1qcat",
+        "option": "yes",
+        "attestation_id": null,
+        "secret": null,
+        "created_at": "2026-11-25T09:00:00Z",
+        "sig": {
+          "alg": "bip322",
+          "pubkey": "bc1qcat",
+          "value": "YmMxcWNhdC1zaWduYXR1cmUtZmFrZS1mb3ItdGVzdC12ZWN0b3I="
+        }
+      },
+      {
+        "v": 0,
+        "kind": "oc-vote/ballot",
+        "poll_id": "c6b9fca8e4c9f8534288ecf22b5ec87bd482d9c6a8d02c14bbada30ce0b3dae3",
+        "voter": "bc1qcat",
+        "option": "yes",
+        "attestation_id": null,
+        "secret": null,
+        "created_at": "2026-11-26T09:00:00Z",
+        "sig": {
+          "alg": "bip322",
+          "pubkey": "bc1qcat",
+          "value": "YmMxcWNhdC1zZWNvbmQtc2lnbmF0dXJlLWZha2UtZm9yLXRlc3QtdmVjdG9y"
+        }
+      }
+    ],
+    "chain": {
+      "close_height": 977150,
+      "tip_height": 977200
+    },
+    "anchors": {
+      "b11ef14590aa4404efa92bf8336153fb60c9e53282e941e646bbc1dc38c39140": 977120,
+      "85d88cd436b4e258550c07c41bdebeb2a947ca5904684885db42ec03e59e871b": 977120,
+      "ded04158d576e11976edd8931840853fe099b1ec14dc7bc7de6267eb3bac07fb": 977002,
+      "28fcf8a32f428311b98ab20d676a14db85aea9219161bb542c2d6b06b0aac151": 977101
+    }
+  },
+  "expected": {
+    "poll_id": "c6b9fca8e4c9f8534288ecf22b5ec87bd482d9c6a8d02c14bbada30ce0b3dae3",
+    "poll_canonical": "{\"created_at\":\"2026-11-20T12:00:00Z\",\"creator\":\"bc1qalice\",\"deadline\":\"2026-12-01T00:00:00Z\",\"kind\":\"oc-vote/poll\",\"min_days\":0,\"min_sats\":0,\"mode\":\"public\",\"notes\":null,\"options\":[{\"id\":\"yes\",\"label\":\"Yes\"},{\"id\":\"no\",\"label\":\"No\"}],\"question\":\"Can a pending ballot displace a read one?\",\"reveal_pk\":null,\"sig\":{\"alg\":\"bip322\",\"pubkey\":\"bc1qalice\",\"value\":\"\"},\"snapshot_block\":977000,\"tiebreak\":\"latest\",\"v\":0,\"weight_mode\":\"sats\",\"weight_params\":null}\n",
+    "ballot_ids": [
+      "5e61f4569f60fcfedf96dcb0629ce30a76f2864f3625a2ab0fefafadd23739b6",
+      "ee4ccb4180ee96f822eca32c8e5cd94779d7b526c81d7edd32fc617be4feb196",
+      "215af156ad41a7ce403d9bc835c8fffb1e37f1b2eeeea1ad54fa022f178c3e03",
+      "287e605d2aeed17406dd6ccdcfa3ec1f3200d0191b278bfc9bff6e1baea965e8"
+    ],
+    "ballot_canonicals": [
+      "{\"attestation_id\":null,\"created_at\":\"2026-11-25T09:00:00Z\",\"kind\":\"oc-vote/ballot\",\"option\":\"yes\",\"poll_id\":\"c6b9fca8e4c9f8534288ecf22b5ec87bd482d9c6a8d02c14bbada30ce0b3dae3\",\"secret\":null,\"sig\":{\"alg\":\"bip322\",\"pubkey\":\"bc1qann\",\"value\":\"\"},\"v\":0,\"voter\":\"bc1qann\"}\n",
+      "{\"attestation_id\":null,\"created_at\":\"2026-11-25T09:00:00Z\",\"kind\":\"oc-vote/ballot\",\"option\":\"no\",\"poll_id\":\"c6b9fca8e4c9f8534288ecf22b5ec87bd482d9c6a8d02c14bbada30ce0b3dae3\",\"secret\":null,\"sig\":{\"alg\":\"bip322\",\"pubkey\":\"bc1qben\",\"value\":\"\"},\"v\":0,\"voter\":\"bc1qben\"}\n",
+      "{\"attestation_id\":null,\"created_at\":\"2026-11-25T09:00:00Z\",\"kind\":\"oc-vote/ballot\",\"option\":\"yes\",\"poll_id\":\"c6b9fca8e4c9f8534288ecf22b5ec87bd482d9c6a8d02c14bbada30ce0b3dae3\",\"secret\":null,\"sig\":{\"alg\":\"bip322\",\"pubkey\":\"bc1qcat\",\"value\":\"\"},\"v\":0,\"voter\":\"bc1qcat\"}\n",
+      "{\"attestation_id\":null,\"created_at\":\"2026-11-26T09:00:00Z\",\"kind\":\"oc-vote/ballot\",\"option\":\"yes\",\"poll_id\":\"c6b9fca8e4c9f8534288ecf22b5ec87bd482d9c6a8d02c14bbada30ce0b3dae3\",\"secret\":null,\"sig\":{\"alg\":\"bip322\",\"pubkey\":\"bc1qcat\",\"value\":\"\"},\"v\":0,\"voter\":\"bc1qcat\"}\n"
+    ],
+    "anchor_digests": [
+      "b11ef14590aa4404efa92bf8336153fb60c9e53282e941e646bbc1dc38c39140",
+      "85d88cd436b4e258550c07c41bdebeb2a947ca5904684885db42ec03e59e871b",
+      "ded04158d576e11976edd8931840853fe099b1ec14dc7bc7de6267eb3bac07fb",
+      "28fcf8a32f428311b98ab20d676a14db85aea9219161bb542c2d6b06b0aac151"
+    ],
+    "tally_with_utxos": {
+      "utxo_snapshot": {
+        "bc1qann": [
+          {
+            "value": 10000,
+            "confirmed_height": 890000
+          }
+        ],
+        "bc1qben": [
+          {
+            "value": 4000,
+            "confirmed_height": 890000
+          }
+        ],
+        "bc1qcat": [
+          {
+            "value": 7000,
+            "confirmed_height": 890000
+          }
+        ]
+      },
+      "expected_result": {
+        "basis": "anchored",
+        "close_height": 977150,
+        "state": "tallied",
+        "snapshot_block": 977000,
+        "turnout": {
+          "voters": 3,
+          "weight": 21000
+        },
+        "tallies": {
+          "yes": 17000,
+          "no": 4000
+        },
+        "counted": [
+          "287e605d2aeed17406dd6ccdcfa3ec1f3200d0191b278bfc9bff6e1baea965e8",
+          "5e61f4569f60fcfedf96dcb0629ce30a76f2864f3625a2ab0fefafadd23739b6",
+          "ee4ccb4180ee96f822eca32c8e5cd94779d7b526c81d7edd32fc617be4feb196"
+        ]
+      }
+    }
+  },
+  "key_holder_check": {
+    "creator": {
+      "keys_vector": "ks06",
+      "evidence": {},
+      "verdict": {
+        "accept": true,
+        "reason": "unbound"
+      }
+    },
+    "ballots": [
+      {
+        "keys_vector": "ks06",
+        "evidence": {
+          "anchoredAt": 977120
+        },
+        "verdict": {
+          "accept": true,
+          "reason": "unbound"
+        }
+      },
+      {
+        "keys_vector": "ks06",
+        "evidence": {
+          "anchoredAt": 977120
+        },
+        "verdict": {
+          "accept": true,
+          "reason": "unbound"
+        }
+      },
+      {
+        "keys_vector": "ks14",
+        "keys_case": 0,
+        "evidence": {
+          "anchoredAt": 977002
+        },
+        "verdict": {
+          "accept": true,
+          "reason": "before_binding"
+        }
+      },
+      {
+        "keys_vector": "ks14",
+        "keys_case": 2,
+        "evidence": {
+          "anchoredAt": 977101
+        },
+        "verdict": {
+          "accept": false,
+          "reason": "unread"
+        }
+      }
+    ],
+    "expected_result": {
+      "basis": "anchored",
+      "close_height": 977150,
+      "state": "tallied",
+      "snapshot_block": 977000,
+      "turnout": {
+        "voters": 3,
+        "weight": 21000
+      },
+      "tallies": {
+        "yes": 17000,
+        "no": 4000
+      },
+      "counted": [
+        "215af156ad41a7ce403d9bc835c8fffb1e37f1b2eeeea1ad54fa022f178c3e03",
+        "5e61f4569f60fcfedf96dcb0629ce30a76f2864f3625a2ab0fefafadd23739b6",
+        "ee4ccb4180ee96f822eca32c8e5cd94779d7b526c81d7edd32fc617be4feb196"
+      ]
+    },
+    "note": "cat's records are keys-v1 ks14's, a takeover no term holds: cat's earlier ballot, anchored at 977002 below the custodial binding's anchor, is plain Bitcoin (before_binding, case 0); its later one, anchored at 977101 above the takeover's since block, is unread (case 2). One ballot per voter stands, so the worst case is per voter: P(v) is the options a voter's standing ballot can carry over every subset of its pending ballots. tally_with_utxos is what a tallier that does not check key holders gives. Judging needs each signer's key-holder records, so the vector supplies the verdict OC Attest KEY-HOLDER.md §8 gives for each signature, as other family vectors supply a wallet link's verdict. keys_vector (with keys_case where that vector holds several inputs) names the vector in oc-packages keys/test-vectors/keys-v1.json whose records give it, so a checker can recompute it. Addresses and heights are labels: the verdict, not the label, decides."
+  }
+}

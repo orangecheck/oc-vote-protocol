@@ -454,7 +454,7 @@ event.content = canonical_bytes(reveal_object)   // the reveal as JSON; SHOULD b
 
 Given a secret-mode ballot and the reveal_sk, the tallier:
 
-1. Verifies the reveal (§10.3): its BIP-322 signature against the poll's `creator`, that `x25519_base(reveal_sk) == poll.reveal_pk`, and that the reveal is not premature. A reveal that fails any check is not a reveal, and the poll stays `awaiting reveal` (§6.6).
+1. Verifies the reveal (§10.3): its BIP-322 signature against the poll's `creator`, that `x25519_base(reveal_sk) == poll.reveal_pk`, and that the reveal is not premature. A reveal that fails any check is not a reveal, and the poll stays `awaiting reveal` (§6.6). A tallier that checks key holders judges the reveal's signature with the poll's (§10 item 10): both are the creator's, with no evidence, so they get one verdict.
 2. Derives `device_sk = reveal_sk` and runs OC Lock §4.3 decryption on `ballot.secret.envelope` to recover the plaintext option id.
 3. Recomputes `commit` per §4.4 and compares to `ballot.secret.commit`. Rejects on mismatch (`E_COMMIT_MISMATCH`).
 4. Substitutes the decrypted option id into the ballot for tally purposes.
@@ -598,6 +598,12 @@ function tally(poll, ballots[], utxos_at: (addr, H) -> UTXOSet | unread(reason),
   final = not anchored or (close_height is not none and tip_height >= close_height + G + 6)
   head = { "basis": anchored ? "anchored" : "voter_clocks" }
   if anchored: head.close_height = close_height          # null while none
+  # key_holder(addr, evidence): OC Attest KEY-HOLDER.md §8's verdict for a signature by addr that
+  # verified: "accept", "refuse" or "unread" (§10 item 10). A tallier that does not check key
+  # holders takes "accept" for every signature.
+  creator_kh = key_holder(poll.creator, {})              # a poll carries no anchor
+  if creator_kh == "refuse": reject(E_KEY_HOLDER_REFUSED)
+  if creator_kh == "unread": return head + { "state": "unread", "poll": "key_holder_unread" }
   anchor_height = {}   # ballot_id -> the lowest anchor over a copy that passed the checks below
   in_time(b) = anchor_height.get(ballot_id(b)) is not none and
                (close_height is none or anchor_height[ballot_id(b)] <= close_height + G)
@@ -616,7 +622,18 @@ function tally(poll, ballots[], utxos_at: (addr, H) -> UTXOSet | unread(reason),
     checked.append(b)
     if anchored:                              # each copy by its own digest (§4.6, §7.4)
       anchor_height[ballot_id(b)] = lowest(anchor_height.get(ballot_id(b)), anchor_of(anchor_digest(b)))
+
+  # 1a. The key holder of each ballot, judged once its anchor is known (§10 item 10)
+  kh = {}   # ballot_id -> "accept" | "refuse" | "unread"
+  for b in checked:
+    i = ballot_id(b)
+    if i not in kh:
+      at = anchor_height.get(i) if anchored else none
+      kh[i] = key_holder(b.voter, {} if at is none else { "anchoredAt": at })
+  checked = [b for b in checked if kh[ballot_id(b)] != "refuse"]
   valid = [b for b in checked if not (anchored and final and not in_time(b))]   # E_NOT_ANCHORED
+  pending = [b for b in valid if kh[ballot_id(b)] == "unread"]
+  valid = [b for b in valid if kh[ballot_id(b)] == "accept"]
 
   # 2. De-duplicate per voter
   per_voter = {}
@@ -627,6 +644,15 @@ function tally(poll, ballots[], utxos_at: (addr, H) -> UTXOSet | unread(reason),
     else:
       per_voter[k] = choose_by_tiebreak(per_voter[k], b, poll.tiebreak, anchored)
   option_of = { voter: b.option for voter, b in per_voter }
+
+  # 2a. What a voter's pending ballots could change (§10 item 11): the ballots that could stand
+  # for it once they are read, its standing ballot (none when it has none) and each pending
+  # ballot the tiebreak picks over that one.
+  could = {}
+  for b in pending:
+    s = per_voter.get(b.voter)
+    if s is none or choose_by_tiebreak(s, b, poll.tiebreak, anchored) is b:
+      could.setdefault(b.voter, [s]).append(b)
 
   # 3. Reveal if secret-mode
   if poll.mode == "secret":
@@ -640,6 +666,15 @@ function tally(poll, ballots[], utxos_at: (addr, H) -> UTXOSet | unread(reason),
         option_of[voter] = option
       except:
         del per_voter[voter]   # E_COMMIT_MISMATCH / E_UNKNOWN_OPTION
+
+  # outcome(c): what ballot c gives its voter if it stands. none for no ballot or "withdraw";
+  # else its option: for a voter's standing ballot option_of[voter], none once step 3 removed
+  # it; for a pending ballot in secret mode, what unseal_and_verify_commit gives it, none if
+  # that fails.
+  # A voter all of whose candidates give the same outcome counts by its standing ballot, as before.
+  P = { v: { outcome(c) for c in cs } for v, cs in could }
+  could = { v: cs for v, cs in could if len(P[v]) > 1 }
+  for v in could: per_voter.pop(v, none)    # counted only once its pending ballots are read
 
   # 4. Compute snapshot block
   H = resolve_snapshot(poll.snapshot_block, poll.deadline)
@@ -664,8 +699,23 @@ function tally(poll, ballots[], utxos_at: (addr, H) -> UTXOSet | unread(reason),
     turnout.voters += 1
     turnout.weight += w
 
+  w_of = {}
+  for voter in could:                    # a voter whose option its pending ballots could change
+    U = utxos_at(voter, H)
+    if U is unread:
+      unread.append({ "voter": voter, "reason": U.reason })
+      continue
+    w_of[voter] = weight_for_mode(poll.weight_mode, poll.weight_params, poll.min_sats, poll.min_days, U, H)
+
   if unread:                             # no count while a counted voter is unread
     return head + { "state": "unread", "snapshot_block": H, "unread": sorted(unread, by voter) }
+
+  # 5a. A result that holds for every subset of the pending ballots (§10 item 11)
+  pending_unread = sorted([{ "voter": v, "reason": "key_holder_unread" } for v in could], by voter)
+  if could:
+    reach(o) = tallies[o] + sum(w_of[v] for v in could if o in P[v])
+    if not any(all(tallies[L] > reach(R) for R in tallies if R != L) for L in tallies):
+      return head + { "state": "unread", "snapshot_block": H, "unread": pending_unread }
 
   result = head + {
     "state": final ? "tallied" : "provisional",
@@ -674,6 +724,7 @@ function tally(poll, ballots[], utxos_at: (addr, H) -> UTXOSet | unread(reason),
     "tallies": tallies,
     "counted": sorted([ballot_id(b) for voter, b in per_voter])
   }
+  if could: result.unread = pending_unread   # beside the result, never in its figures
   if not final:
     result.unanchored = count([b for voter, b in per_voter if not in_time(b)])
   return result
@@ -695,6 +746,19 @@ ascending order.
 `unanchored`, in a provisional tally, is how many of those have no anchor at or
 below `H_close + G` yet (no anchor at all while `H_close` is `none`).
 
+A tallier that checks key holders (§10 item 10) sets a ballot whose voter's
+key holder it could not read aside as **pending**: never dropped and never
+counted. A voter whose pending ballots could change its option is left out of
+`turnout`, `tallies` and `counted`; one whose pending ballots cannot counts by
+its standing ballot, as before. When the leading option holds whichever of the
+pending ballots are read (step 5a), the result keeps its state and lists those
+voters under `unread`, each with the reason `key_holder_unread`, beside
+`tallies` that are then the settled figures, not final counts: a client MUST NOT
+show them as final counts. Otherwise the state is `"unread"`, with the same
+list. A tally with no pending ballot that could change a voter's option has no
+`unread` field, as before 0.4.0. A poll whose creator's key holder could not be
+read is `"unread"` with `"poll": "key_holder_unread"` and no count.
+
 A tally also rests on the coins it read. When `utxos_at` could not read a counted
 voter's coins at `H`, that voter is **unread**: never weighed zero, never
 counted, and never dropped. A tally with an unread voter has no count, as a
@@ -709,6 +773,9 @@ reasons:
   and anyone can push an address there by sending it outputs, so a tallier
   SHOULD read such an address from a source that lists it.
 - `provider_refused_unread`: the source refused the lookup.
+- `key_holder_unread`: a tallier that checks key holders could not read the
+  voter's (§10 item 11), and the ballots it set aside could change the result.
+  Tallying again later may succeed.
 
 A coin set that was read and leaves the voter below `min_sats` or `min_days`
 weighs zero (`E_BELOW_THRESHOLD`), which is a reading, not an unread voter. A
@@ -767,9 +834,11 @@ Two conforming implementations running the same tally on the same inputs MUST pr
 | `E_NOT_ANCHORED` | A ballot in an anchored poll has no anchor at or below `H_close + G` (§4.6). It is dropped from a final tally. |
 | `E_REORG` | Snapshot block is not yet known or has fewer than 6 confirmations at tally time. The tally is deferred (§8). |
 | `E_UNSUPPORTED_MODE` | Client does not implement `poll.weight_mode`. |
+| `E_KEY_HOLDER_REFUSED` _(0.4.0)_ | OC Attest KEY-HOLDER.md §8 refuses the poll's signature for `creator` (§10 item 10). The poll is rejected. A refused ballot is dropped without a code, as one whose signature fails. |
 
 A counted voter whose coins could not be read is not an error: the tally's state
-is `unread` (§8), with a reason per voter, as `deferred` carries `E_REORG`.
+is `unread` (§8), with a reason per voter, as `deferred` carries `E_REORG`. Nor is
+a key holder that could not be read (§10 items 10 and 11).
 
 ## 10. Security-relevant requirements
 
@@ -784,6 +853,8 @@ Normative compliance conditions for correctness:
 7. **Never reveal partial tallies of a secret-mode poll.** Clients MUST NOT decrypt or surface individual ballot choices before a valid reveal event exists.
 8. **Count only anchored ballots in a final tally of an anchored poll.** A final tally counts a ballot only if an anchor over the signed bytes of a copy whose signature verifies, verified by the tallier against Bitcoin block headers, is at or below `H_close + G` (a stamp over a `ballot_id` gives no anchor), and is produced only once the chain tip is at least `H_close + G + 6` (§4.6). Before that a tally is labelled provisional.
 9. **Read an agent's ballot from the ballot.** A verifier that accepts a ballot cast by an OC Agent under a `vote:cast` delegation MUST take `poll_id` from the ballot it verifies, and `choice` from the ballot or, for a secret ballot, from its reveal, never from the agent action's `scope_exercised`, and MUST refuse the ballot unless those values meet the delegation's `vote:cast` grant (oc-agent-protocol SPEC §8.3 step 12a).
+10. **Apply the key-holder rule (optional, 0.4.0).** A tallier MAY judge signatures under OC Attest [KEY-HOLDER.md](https://github.com/orangecheck/oc-attest-protocol/blob/main/KEY-HOLDER.md) 1.0-draft-14 §8 (a proposal), the rule for an address whose identity key orangecheck may hold: the poll's for `creator` with no evidence, which covers the reveal, signed by the same address (§6.4); and each ballot's for `voter`, with `anchoredAt` its `anchor_height` in an anchored poll (§4.6), or no evidence when it has none or the poll is clock-dated. It reads each address's key-holder records (KEY-HOLDER §9) from the relays it reads the poll's events from, to §6.5's read floor. A ballot KEY-HOLDER §8 refuses MUST be dropped, and a poll it refuses MUST be rejected (`E_KEY_HOLDER_REFUSED`). A poll whose creator's key holder could not be read has no count (§8). A ballot whose voter's key holder could not be read is pending: never dropped and never counted (item 11). A tallier that skips the step MUST NOT report key holders as checked. From 1.0.0 the step is a MUST.
+11. **Name a result only if every pending ballot leaves it standing.** A tally whose pending ballots (item 10) could change a voter's option names a result only if it holds for every subset of them. One ballot stands per voter, so the subsets are taken per voter: a voter's pending ballots can give it only the outcomes in `P(v)` (§8, steps 2a and 3), its standing ballot's and that of each pending ballot the tiebreak picks over it, "no ballot" and `withdraw` counting as one. A voter with one outcome in `P(v)` counts by its standing ballot. Under plurality, the leading option `L` holds when, for every rival `R`, `L`'s settled weight exceeds `R`'s settled weight plus the weight of every pending voter that can give `R` (§8 step 5a), the worst subset for `L` against `R`. A possible tie does not hold: Vote has no rule for a tie between options. The pending voters are listed under `unread` beside the result and never folded into its figures. Any other tally method names a result only if it is the same for every subset of the pending ballots. A voter whose coins could not be read still holds the whole tally at `unread` (§8).
 
 See [`SECURITY.md`](./SECURITY.md) for threat model, caveats, and reporting channel.
 
@@ -835,6 +906,7 @@ A client is OC Vote v0 compliant if and only if:
 - [ ] Lists the ballots a tally counted, and shows a ballot found after a tally apart from it (§8)
 - [ ] Refuses to reveal or display partial secret-mode tallies before a valid reveal event
 - [ ] Verifies `secret.commit` matches the revealed option at tally time
+- [ ] When it checks key holders, rejects a poll and drops a ballot that OC Attest KEY-HOLDER.md §8 refuses, judging a ballot with its anchor in an anchored poll, and names a result over pending ballots only when every subset of them leaves it standing (§10 items 10–11)
 - [ ] Produces test-vector-identical output for the fixtures in [`test-vectors/`](./test-vectors/)
 - [ ] Emits error codes per §9
 
