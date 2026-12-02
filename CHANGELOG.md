@@ -6,12 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.4.0] — 2026-12-02
+
+Before 1.0, a minor version can change the wire. This one does not: it adds an optional key-holder step, and a tallier that skips it tallies as 0.3.0 does.
+
 ### Added — 2026-11-30
 
 - **§8 steps 1, 1a, 2a and 5a, §10 items 10 and 11, the key holder
   (optional).** A tallier MAY judge the poll's signature for `creator` and
-  each ballot's for `voter` under OC Attest `KEY-HOLDER.md` 1.0-draft-14 §8, a
-  proposal, reading each address's key-holder records to §6.5's read floor. A poll
+  each ballot's for `voter` under OC Attest `KEY-HOLDER.md` 1.0 §8, reading
+  each address's key-holder records to §6.5's read floor. A poll
   carries no anchor and is judged with no evidence, and the reveal with it. A
   ballot in an anchored poll is judged with its `anchor_height`, so one
   anchored while orangecheck held the key is dropped and one anchored before
