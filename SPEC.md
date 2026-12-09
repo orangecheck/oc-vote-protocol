@@ -122,7 +122,7 @@ event.created_at = unix_seconds
 
 `event.content` is the poll as JSON. A publisher SHOULD write `canonical_bytes(poll)` (§7), its final LF included. A reader MUST parse the content and recompute `poll_id` from the fields (§3.2), and MUST NOT hash the content bytes: a poll's content on a relay can differ from its canonical bytes in key order, whitespace or the final LF and still be the same poll. Ballot (§4.5) and reveal (§6.3) events follow the same rule.
 
-Clients SHOULD publish to at least three relays from a diverse set. The reference client uses `relay.ochk.io`, `nos.lol`, `relay.primal.net`, `nostr.mom` and `nostr.oxtr.dev`, the default set in `@orangecheck/nostr-core`. A client SHOULD keep publishing a poll, a ballot or a reveal until at least two of the relays talliers ask, each asked alone, serve back a copy that verifies, or every one of them does when talliers ask fewer than two (the write quorum the read floor in §6.5, Discovering the ballots, assumes), and SHOULD NOT report a ballot as counted, or a poll or a reveal as published, until then.
+Clients SHOULD publish to at least three relays from a diverse set. The reference client uses `relay.ochk.io`, `nos.lol`, `relay.primal.net`, `nostr.mom` and `nostr-01.yakihonne.com`, the default set in `@orangecheck/nostr-core`. A client SHOULD keep publishing a poll, a ballot or a reveal until at least two of the relays talliers ask, each asked alone, serve back a copy that verifies, or every one of them does when talliers ask fewer than two (the write quorum the read floor in §6.5, Discovering the ballots, assumes), and SHOULD NOT report a ballot as counted, or a poll or a reveal as published, until then.
 
 ### 3.5 Nostr authorship
 

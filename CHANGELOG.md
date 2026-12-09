@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — 2026-12-09
+
+- **Reference relay set** (§3.4): names `nostr-01.yakihonne.com` in place of `nostr.oxtr.dev`, as `@orangecheck/nostr-core` 0.8.4 and 0.9.1's default set does and the reference app now uses. Non-normative; nothing a client MUST do changes.
+
 ## [0.4.0] — 2026-12-02
 
 Before 1.0, a minor version can change the wire. This one does not: it adds an optional key-holder step, and a tallier that skips it tallies as 0.3.0 does.
