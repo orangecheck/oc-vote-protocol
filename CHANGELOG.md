@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — 2026-12-18
+
+- **§10 item 10, the key holder's read floor.** A tallier that checks key holders reads each address's key-holder records to the read floor of OC Attest `KEY-HOLDER.md` §7, no longer §6.5's. Key records carry a write quorum of their own, three (`KEY-HOLDER.md` 1.1.0 §9), so that floor is three of five. §6.5 is unchanged: a poll's own events keep the write quorum of 2 and the floor of four of five. No canonical-byte, id, signature or vector change.
+
 ### Changed — 2026-12-09
 
 - **Reference relay set** (§3.4): names `nostr-01.yakihonne.com` in place of `nostr.oxtr.dev`, as `@orangecheck/nostr-core` 0.8.4 and 0.9.1's default set does and the reference app now uses. Non-normative; nothing a client MUST do changes.
