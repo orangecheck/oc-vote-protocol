@@ -166,7 +166,7 @@ Can a creator "move the deadline" after votes are cast? Not without invalidating
 
 ### H9. Nostr (kinds 30080 / 30081 / 30082) is the right discovery layer
 
-**Claim.** Polls publish as addressable kind 30080. Ballots publish as addressable kind 30081 (a voter may publish again; under `tiebreak: latest` that changes their vote, under `tiebreak: first` it does not, SPEC §8). Reveals publish as standard kind 30082.
+**Claim.** Polls publish as addressable kind 30080. Ballots publish as addressable kind 30081 (a voter may publish again; a ballot the poll's tiebreak orders later changes their vote under `tiebreak: latest`, not under `tiebreak: first`, SPEC §8). Reveals publish as standard kind 30082.
 
 **Adversarial test.** Why addressable for ballots?
 
