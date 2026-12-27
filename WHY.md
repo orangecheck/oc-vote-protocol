@@ -301,7 +301,7 @@ OC Vote inherits the "Bitcoin as a civilizational primitive" framing that shapes
 
 The threshold-reveal future-work direction draws on [drand](https://drand.love)'s League of Entropy and the [tlock](https://drand.love/docs/timelock-encryption/) scheme.
 
-The "content-addressed poll + replaceable-by-author ballot" design borrows shape from [Nostr NIP-33](https://github.com/nostr-protocol/nips/blob/master/33.md) (parameterized replaceable events), which OrangeCheck itself uses for attestations.
+The "content-addressed poll + addressable ballot" design borrows its addressing from [Nostr NIP-33](https://github.com/nostr-protocol/nips/blob/master/33.md) (parameterized replaceable events), which OrangeCheck itself uses for attestations. Relays do not replace one ballot with another: each is signed with its own key, and the poll's `tiebreak` decides which counts (SPEC §4.5).
 
 ## Status
 
