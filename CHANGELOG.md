@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed — 2026-12-27
 
+- **LIFECYCLE §1.1, §1.2, §2 and §3; §4.3 `option`; WHY H9.** The notes say what §3.2, §4.5, §5, §6.1 and §8 say: a poll's id leaves out `sig.value`; publishing the reveal before `deadline` is a MUST NOT; relay replacement decides nothing about which ballot counts; weight and `min_sats`/`min_days` are read at `snapshot_block`, and a voter below them weighs zero (`E_BELOW_THRESHOLD`, a status); weight modes are §5. A new ballot, `withdraw` included, changes the counted one only under `tiebreak: latest`, which §4.3 now says beside `withdraw`, and WHY H9 beside re-publishing. No canonical-message, id, signature, tally or vector change.
 - **WHY.md acknowledgements.** The NIP-33 line calls the ballot addressable, not replaceable by its author, and says the poll's `tiebreak` picks which ballot counts, as SPEC §4.5 does. No rule changes.
 
 ### Changed — 2026-12-18

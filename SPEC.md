@@ -168,7 +168,7 @@ nostr_sk := HKDF(ikm=poll_local_secret, salt="oc-vote/v0/nostr-key", info=poll_i
 - `poll_id` — MUST match a known poll's id exactly. Clients MUST NOT count ballots whose `poll_id` does not resolve to a retrieved poll.
 - `voter` — MUST be a valid Bitcoin mainnet address.
 - `option`:
-  - In `public` mode: REQUIRED. MUST be one of the poll's option ids, or the literal string `"withdraw"` (to explicitly cancel a prior ballot).
+  - In `public` mode: REQUIRED. MUST be one of the poll's option ids, or the literal string `"withdraw"`, which counts for no option. Under `tiebreak: latest` it cancels the voter's ballots the tiebreak orders before it; under `tiebreak: first` one it orders later changes nothing (§8).
   - In `secret` mode: MUST be `null`. The real choice lives in `secret.envelope`.
 - `attestation_id` — OPTIONAL. Non-normative: a client hint pointing at an existing OrangeCheck attestation by this voter. The authoritative check is always against the UTXO snapshot.
 - `secret`:
