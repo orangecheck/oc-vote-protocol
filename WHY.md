@@ -68,7 +68,7 @@ I wrote this protocol by listing every claim the design depends on and trying ha
 - BIP-322 verifier — library, not service.
 - HKDF/AES/X25519 — WebCrypto, present everywhere.
 
-What we do NOT need: a trusted tallier, a mempool snapshot, a relay quorum, or a web service.
+What we do NOT need: a trusted tallier, a mempool snapshot, or a web service. Relays carry the objects and decide nothing; a tally counts as complete only when the read floor of the relays it asked answered in full (SPEC §6.5).
 
 **Verdict.** KEPT. The spec makes the tally function a pure function with `snapshot_block` baked into the poll message. Anyone disputing a result can re-run the tally with their own node.
 
@@ -79,8 +79,8 @@ What we do NOT need: a trusted tallier, a mempool snapshot, a relay quorum, or a
 **Claim.** Voters can revise their ballot until the deadline, but exactly one ballot per address counts in the final tally.
 
 **Adversarial test.** What happens if a voter publishes two different ballots with the same `created_at`?
-- De-dup by `voter` field. Among ballots with equal `created_at`, break ties by lexicographic ballot id (SHA-256 of canonical bytes).
-- Among ballots with different `created_at`, honor `poll.tiebreak`: `latest` (default — supports vote changes) or `first` (locks the first ballot, for commitment scenarios).
+- De-dup by `voter` field. Order the voter's ballots by (anchor height, `created_at`, ballot id) in an anchored poll, and by (`created_at`, ballot id) in a clock-dated one (SPEC §8), so equal `created_at` falls to the ballot id.
+- `poll.tiebreak` picks the greater key, `latest` (supports vote changes), or the lesser, `first` (locks the first ballot, for commitment scenarios).
 
 What if an attacker floods Nostr with a hundred ballots from the same address? The tally still reduces to one. Relay bandwidth is a separate concern; relay-level rate limiting is orthogonal.
 
@@ -166,14 +166,14 @@ Can a creator "move the deadline" after votes are cast? Not without invalidating
 
 ### H9. Nostr (kinds 30080 / 30081 / 30082) is the right discovery layer
 
-**Claim.** Polls publish as addressable kind 30080. Ballots publish as addressable kind 30081 (a voter may publish again; a ballot the poll's tiebreak orders later changes their vote under `tiebreak: latest`, not under `tiebreak: first`, SPEC §8). Reveals publish as standard kind 30082.
+**Claim.** Polls publish as addressable kind 30080. Ballots publish as addressable kind 30081 (a voter may publish again; a ballot the poll's tiebreak orders later changes their vote under `tiebreak: latest`, not under `tiebreak: first`, SPEC §8). Reveals publish as addressable kind 30082, one per poll.
 
 **Adversarial test.** Why addressable for ballots?
 
 - A voter revises their ballot by publishing a new event with the same `d` tag. Relays replace by author key as well as `d` tag, and each ballot event has its own key, so relays keep every version. The `tiebreak` in §8 picks the one that counts; the transport does not.
 - For `first` tiebreak polls, talliers MUST query multiple relays: a client that reused one key could let a relay keep only the newest version and lose the first one (§4.5).
 
-What if Nostr relays censor? Multi-relay publication is required (reference set: 4 diverse relays, per Lock's pattern). Tallies are reproducible as long as one cooperating relay has the data. Ballots can also be published as URL fragments, out-of-band JSON blobs, or served from any static host.
+What if Nostr relays censor? Clients SHOULD publish to at least three diverse relays (SPEC §3.4; the reference set has five). Tallies are reproducible as long as one cooperating relay has the data. Ballots can also be published as URL fragments, out-of-band JSON blobs, or served from any static host.
 
 **Verdict.** KEPT. Nostr is the default transport; the protocol does not require it.
 

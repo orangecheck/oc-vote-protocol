@@ -63,7 +63,7 @@ Alice coordinates a small group of Bitcoin grant recipients. They want to alloca
    - Canonicalizes the poll object with `sig.value = ""`.
    - Computes `poll_id = sha256(canonical)`.
    - Asks the wallet to sign `poll_id`.
-   - Sets `sig.value`, re-canonicalizes, and publishes to four Nostr relays as kind 30080.
+   - Sets `sig.value`, re-canonicalizes, and publishes to the reference relay set (five relays, SPEC §3.4) as kind 30080.
 4. Alice gets back a shareable URL: `vote.ochk.io/p/<poll_id>`.
 
 Total interactions: one wallet signature prompt. Zero bitcoin spent.

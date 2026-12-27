@@ -21,7 +21,7 @@ This document covers the **OC Vote v0 protocol specification** in this repositor
 
 - **Authenticity of every poll.** The creator's BIP-322 signature binds `poll_id` to their Bitcoin address. Forged polls require the creator's private key.
 - **Authenticity of every ballot.** The voter's BIP-322 signature binds `ballot_id` to their Bitcoin address. Forged ballots require the voter's private key.
-- **Tamper-evidence of every object.** `poll_id`, `ballot_id`, and `reveal_id` are SHA-256 commitments to canonical bytes. Any modification invalidates the id and the signature.
+- **Tamper-evidence of every object.** `poll_id`, `ballot_id`, and `reveal_id` are SHA-256 commitments to canonical bytes with `sig.value` emptied (SPEC §3.2). Changing any other field changes the id and invalidates the signature.
 - **Deterministic tallies.** Two conforming implementations produce byte-identical tally output given the same inputs. Disputes are resolvable by re-running the function.
 - **Bot resistance.** The weight function (`sats`, `sats_days`) prices in opportunity cost. The threshold filters (`min_sats`, `min_days`) admit only voters with credible stake.
 - **Commitment binding in secret mode.** The `secret.commit` field binds the ballot id to the hashed plaintext option; a voter cannot sign one ballot and claim a different option at reveal.
@@ -90,7 +90,7 @@ The following scenarios were considered during design. Each is either mitigated,
 
 ### Scenario 2: Creator rewrites a poll after ballots are cast
 
-**Mitigated** by content addressing: `poll_id = SHA-256(canonical poll)`. Any change produces a different `poll_id` and invalidates every ballot referencing the original.
+**Mitigated** by content addressing: `poll_id = SHA-256(canonical poll)`. Any change to a field the id covers produces a different `poll_id` and invalidates every ballot referencing the original.
 
 ### Scenario 3: Voter double-votes from the same address with different options
 
@@ -130,7 +130,7 @@ The following scenarios were considered during design. Each is either mitigated,
 
 ### Scenario 12: Voter publishes a ballot with `created_at` far in the future
 
-**Mitigated** by the `deadline` cap. Ballots with `created_at > deadline` are discarded. Clients SHOULD also discard ballots with `created_at` greater than the Nostr event's `created_at` by more than a small skew (reference: 1 hour).
+**Mitigated** by the `deadline` cap. The tally discards a ballot with `created_at > deadline` (SPEC §4.3), and in an anchored poll the ballot's anchor decides whether it is in time (§4.6). Before the deadline, `created_at` only orders the voter's own ballots under the poll's tiebreak (§8). The Nostr event's `created_at` decides nothing (§4.5).
 
 ### Scenario 13: Dishonest reveal — creator publishes a `reveal_sk` that doesn't match `reveal_pk`
 
@@ -149,7 +149,7 @@ The v0 reference implementation (in [`oc-packages`](https://github.com/orangeche
 | `@noble/curves` | X25519, secp256k1 Schnorr |
 | `@noble/hashes` | SHA-256, HKDF |
 | `@noble/ciphers` | AES-256-GCM (for secret-mode ballots via OC Lock) |
-| `bip322-js` | BIP-322 verification |
+| `@orangecheck/bip322` | BIP-322 verification (SPEC §3.3) |
 | `@orangecheck/lock-core` | Envelope seal / unseal for secret-mode ballots |
 
 BIP-322 verification's dependency chain currently includes the `elliptic` library (known low-severity timing channels, npm advisory 1112030). OC Vote inherits OC Lock's posture here: signature verification only, timing channels do not leak secrets, and we plan to migrate to a `@noble`-based BIP-322 verifier when available.
