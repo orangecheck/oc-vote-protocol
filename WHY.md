@@ -79,7 +79,7 @@ What we do NOT need: a trusted tallier, a mempool snapshot, or a web service. Re
 **Claim.** Voters can revise their ballot until the deadline, but exactly one ballot per address counts in the final tally.
 
 **Adversarial test.** What happens if a voter publishes two different ballots with the same `created_at`?
-- De-dup by `voter` field. Order the voter's ballots by (anchor height, `created_at`, ballot id) in an anchored poll, and by (`created_at`, ballot id) in a clock-dated one (SPEC §8), so equal `created_at` falls to the ballot id.
+- De-dup by `voter` field. Order the voter's ballots by (anchor height, `created_at`, ballot id) in an anchored poll, and by (`created_at`, ballot id) in a clock-dated one (SPEC §8), so equal `created_at` (at one anchor height) falls to the ballot id.
 - `poll.tiebreak` picks the greater key, `latest` (supports vote changes), or the lesser, `first` (locks the first ballot, for commitment scenarios).
 
 What if an attacker floods Nostr with a hundred ballots from the same address? The tally still reduces to one. Relay bandwidth is a separate concern; relay-level rate limiting is orthogonal.
@@ -173,7 +173,7 @@ Can a creator "move the deadline" after votes are cast? Not without invalidating
 - A voter revises their ballot by publishing a new event with the same `d` tag. Relays replace by author key as well as `d` tag, and each ballot event has its own key, so relays keep every version. The `tiebreak` in §8 picks the one that counts; the transport does not.
 - For `first` tiebreak polls, talliers MUST query multiple relays: a client that reused one key could let a relay keep only the newest version and lose the first one (§4.5).
 
-What if Nostr relays censor? Clients SHOULD publish to at least three diverse relays (SPEC §3.4; the reference set has five). Tallies are reproducible as long as one cooperating relay has the data. Ballots can also be published as URL fragments, out-of-band JSON blobs, or served from any static host.
+What if Nostr relays censor? Clients SHOULD publish to at least three diverse relays (SPEC §3.4; the reference set has five). A tally needs the read floor of the relays it asks to answer in full; short of it a clock-dated poll gets no count and an anchored one is at most provisional (SPEC §6.5). Ballots can also be published as URL fragments, out-of-band JSON blobs, or served from any static host.
 
 **Verdict.** KEPT. Nostr is the default transport; the protocol does not require it.
 

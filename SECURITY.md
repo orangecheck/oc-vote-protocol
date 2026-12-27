@@ -21,7 +21,7 @@ This document covers the **OC Vote v0 protocol specification** in this repositor
 
 - **Authenticity of every poll.** The creator's BIP-322 signature binds `poll_id` to their Bitcoin address. Forged polls require the creator's private key.
 - **Authenticity of every ballot.** The voter's BIP-322 signature binds `ballot_id` to their Bitcoin address. Forged ballots require the voter's private key.
-- **Tamper-evidence of every object.** `poll_id`, `ballot_id`, and `reveal_id` are SHA-256 commitments to canonical bytes with `sig.value` emptied (SPEC §3.2). Changing any other field changes the id and invalidates the signature.
+- **Tamper-evidence of every object.** `poll_id`, `ballot_id`, and `reveal_id` are SHA-256 commitments to canonical bytes with `sig.value` emptied (SPEC §3.2, §4.2, §6.3). Changing any other field changes the id and invalidates the signature.
 - **Deterministic tallies.** Two conforming implementations produce byte-identical tally output given the same inputs. Disputes are resolvable by re-running the function.
 - **Bot resistance.** The weight function (`sats`, `sats_days`) prices in opportunity cost. The threshold filters (`min_sats`, `min_days`) admit only voters with credible stake.
 - **Commitment binding in secret mode.** The `secret.commit` field binds the ballot id to the hashed plaintext option; a voter cannot sign one ballot and claim a different option at reveal.
@@ -106,7 +106,7 @@ The following scenarios were considered during design. Each is either mitigated,
 
 ### Scenario 6: Nostr relay drops ballots it dislikes
 
-**Partially mitigated** by multi-relay publication. A voter publishing to one relay is exposed to that relay's censorship. Publishing to 4+ diverse relays tolerates one hostile relay. The protocol supports any transport; Nostr is the default, not the only option.
+**Partially mitigated** by multi-relay publication. A voter publishing to one relay is exposed to that relay's censorship. A client SHOULD publish to at least three diverse relays and keep publishing until two of the relays talliers ask serve back a copy that verifies (SPEC §3.4), which tolerates one hostile relay. The protocol supports any transport; Nostr is the default, not the only option.
 
 ### Scenario 7: Creator of a secret-mode poll peeks early
 
